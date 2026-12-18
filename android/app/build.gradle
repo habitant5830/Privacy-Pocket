@@ -22,8 +22,17 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            storeFile file(project.property("PRIVACY_POCKET_STORE_FILE"))
+            storePassword project.property("PRIVACY_POCKET_STORE_PASSWORD")
+            keyAlias project.property("PRIVACY_POCKET_KEY_ALIAS")
+            keyPassword project.property("PRIVACY_POCKET_KEY_PASSWORD")
+        }
+    }
     buildTypes {
         release {
+            signingConfig signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
