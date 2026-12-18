@@ -1,0 +1,693 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  color-scheme: light;
+
+  --background: #f7f7fa;
+  --surface: #ffffff;
+  --surface-hover: #eeeaf7;
+  --text: #20202b;
+  --muted: #686879;
+  --accent: #e0d2ff;
+  --accent-secondary: #dccba5;
+  --border: #e4e1ec;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  background: var(--background);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+header {
+  padding: 30px 22px 24px;
+}
+
+header h1 {
+  font-size: 27px;
+  letter-spacing: -0.8px;
+}
+
+header p {
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+main {
+  padding: 0 20px 30px;
+  max-width: 650px;
+  margin: auto;
+}
+
+.welcome {
+  background: linear-gradient(145deg, #29283e, #242536);
+  padding: 27px 23px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  margin-bottom: 25px;
+}
+
+.welcome h2 {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.welcome p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.tool-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 19px 15px;
+  min-height: 125px;
+}
+
+.tool-card h3 {
+  font-size: 15px;
+  margin-bottom: 9px;
+}
+
+.tool-card p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* App Footer */
+
+.app-footer {
+  text-align: center;
+  padding: 28px 15px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.brand-credit strong {
+  color: var(--accent-secondary);
+  font-weight: 700;
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 25px 15px;
+}
+
+/* Password Generator */
+
+.tool-card {
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tool-card:focus-visible,
+#generateButton:focus-visible,
+#copyButton:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.tool-card:hover {
+  background: var(--surface-hover);
+}
+
+.password-panel {
+  margin-top: 25px;
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+.password-panel h2 {
+  margin-bottom: 8px;
+}
+
+.password-panel > p {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.password-panel > label {
+  display: block;
+  margin-bottom: 10px;
+}
+
+#passwordLength {
+  width: 100%;
+  accent-color: var(--accent);
+  margin-bottom: 20px;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.options label {
+  font-size: 13px;
+}
+
+.options input {
+  accent-color: var(--accent);
+}
+
+#passwordOutput {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--accent);
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+
+#generateButton,
+#copyButton {
+  width: 100%;
+  padding: 13px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#generateButton {
+  background: var(--accent);
+  color: #242033;
+}
+
+#copyButton {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.password-panel [hidden] {
+  display: none;
+}
+
+/* Password visibility */
+
+.password-display {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+.password-display #passwordOutput {
+  flex: 1;
+  min-width: 0;
+}
+
+#togglePassword {
+  padding: 0 15px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-hover);
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* Password strength */
+
+.strength-section {
+  margin: 8px 0 18px;
+}
+
+.strength-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+#strengthLabel {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Password Strength Meter */
+
+#strengthMeter {
+  width: 100%;
+  height: 9px;
+  margin: 12px 0;
+  appearance: none;
+  border: none;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--surface-hover);
+}
+
+#strengthMeter::-webkit-progress-bar {
+  background: var(--surface-hover);
+  border-radius: 20px;
+}
+
+#strengthMeter::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+#strengthMeter::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 20px;
+}
+
+#strengthDetails {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+/* SHA-256 Calculator */
+
+#hashInput,
+#hashOutput {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--background);
+  color: var(--text);
+  font-family: monospace;
+  font-size: 14px;
+  resize: vertical;
+}
+
+#hashOutput {
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+
+#hashButton,
+#copyHashButton,
+#clearHashButton {
+  width: 100%;
+  padding: 13px;
+  margin: 6px 0;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#hashButton {
+  background: var(--accent);
+  color: #242033;
+}
+
+#copyHashButton,
+#clearHashButton {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+/* Base64 Encoder / Decoder */
+#base64Input,
+#base64Output {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--background);
+  color: var(--text);
+  font-family: monospace;
+  font-size: 14px;
+  resize: vertical;
+  overflow-wrap: anywhere;
+}
+
+#base64Output {
+  color: var(--accent);
+}
+
+#encodeButton,
+#decodeButton,
+#copyBase64Button,
+#clearBase64Button {
+  width: 100%;
+  padding: 13px;
+  margin: 6px 0;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#encodeButton {
+  background: var(--accent);
+  color: #242033;
+}
+
+#decodeButton,
+#copyBase64Button,
+#clearBase64Button {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+/* URL Encoder / Decoder */
+#urlInput,
+#urlOutput {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--background);
+  color: var(--text);
+  font-family: monospace;
+  font-size: 14px;
+  resize: vertical;
+  overflow-wrap: anywhere;
+}
+
+#urlOutput {
+  color: var(--accent);
+}
+
+#urlEncodeButton,
+#urlDecodeButton,
+#copyUrlButton,
+#clearUrlButton {
+  width: 100%;
+  padding: 13px;
+  margin: 6px 0;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#urlEncodeButton {
+  background: var(--accent);
+  color: #242033;
+}
+
+#urlDecodeButton,
+#copyUrlButton,
+#clearUrlButton {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+/* Navigation */
+.back-button {
+  display: inline-block;
+  padding: 10px 15px;
+  margin-bottom: 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-hover);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.back-button:hover {
+  background: var(--border);
+}
+
+/* Hide the home content while a tool is open */
+body.tool-open .welcome,
+body.tool-open .tools {
+  display: none;
+}
+
+/* App Header */
+.app-header {
+  padding: 28px 22px;
+  max-width: 690px;
+  margin: auto;
+}
+
+.app-brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.app-logo {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  background: var(--accent);
+  color: #242033;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.app-brand h1 {
+  font-size: 22px;
+  letter-spacing: -0.6px;
+}
+
+.app-brand p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 3px;
+}
+
+/* Welcome Section */
+.welcome {
+  background: linear-gradient(145deg, #1d3540, #192631);
+  padding: 27px 23px;
+  border-radius: 20px;
+  margin-bottom: 25px;
+}
+
+.welcome-label {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.welcome h2 {
+  font-size: 24px;
+  margin: 12px 0 8px;
+  letter-spacing: -0.6px;
+}
+
+.welcome p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Tool Cards */
+.tools {
+  gap: 14px;
+}
+
+.tool-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  width: 100%;
+  min-height: 190px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: inherit;
+  appearance: none;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.tool-card:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+}
+
+.tool-card:active {
+  transform: scale(0.98);
+}
+
+.tool-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  background: #37334d;
+  color: var(--accent);
+  border-radius: 13px;
+  font-size: 21px;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+
+.tool-card h3 {
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.tool-card p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.tool-arrow {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+/* About Screen */
+.about-button {
+  padding: 9px 15px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.about-button:hover {
+  background: var(--surface-hover);
+}
+
+.about-card {
+  background: #202132;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 19px;
+  margin: 18px 0;
+}
+
+.about-card h3 {
+  color: var(--accent);
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+
+.about-card p,
+.about-card li {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.about-card ul {
+  padding-left: 20px;
+}
+
+.creator-name {
+  color: var(--accent) !important;
+  font-size: 28px !important;
+  font-weight: 750;
+  letter-spacing: 0.5px;
+}
+
+.about-note {
+  color: var(--accent-secondary);
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 0.3px;
+  margin-top: 25px;
+}
+
+/* Header Layout */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.about-button {
+  padding: 9px 15px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.about-button:hover {
+  background: var(--surface-hover);
+}
+
+/* Refined Button Interactions */
+
+button {
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Light theme: welcome card */
+.welcome {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgba(32, 32, 43, 0.06);
+}
+
+.welcome h2 {
+  color: var(--text);
+}
+
+.welcome p {
+  color: var(--muted);
+}
+
+@media (max-width: 360px) {
+  .tools {
+    grid-template-columns: 1fr;
+  }
+}

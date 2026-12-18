@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101820" />
+    <meta
+      name="description"
+      content="A collection of useful offline privacy tools."
+    />
+    <title>Privacy Pocket</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="app-brand">
+        <div class="app-logo">P</div>
+        <div>
+          <h1>Privacy Pocket</h1>
+          <p>Simple tools. Private by design.</p>
+        </div>
+      </div>
+
+      <button class="about-button" id="aboutTool" type="button">About</button>
+    </header>
+
+    <main>
+      <section class="welcome">
+        <span class="welcome-label">YOUR PRIVACY TOOLKIT</span>
+        <h2>Privacy made simple.</h2>
+        <p>
+          Useful everyday tools that work locally on your device. No accounts.
+          No tracking. No unnecessary network access.
+        </p>
+      </section>
+
+      <section class="tools">
+        <button class="tool-card" id="passwordTool" type="button">
+          <span class="tool-icon">🔐</span>
+          <h3>Password Generator</h3>
+          <p>Create strong random passwords.</p>
+          <span class="tool-arrow">Explore →</span>
+        </button>
+
+        <button class="tool-card" id="sha256Tool" type="button">
+          <span class="tool-icon">#</span>
+          <h3>SHA-256</h3>
+          <p>Calculate cryptographic text hashes.</p>
+          <span class="tool-arrow">Explore →</span>
+        </button>
+
+        <button class="tool-card" id="base64Tool" type="button">
+          <span class="tool-icon">64</span>
+          <h3>Base64</h3>
+          <p>Encode and decode text.</p>
+          <span class="tool-arrow">Explore →</span>
+        </button>
+
+        <button class="tool-card" id="urlTool" type="button">
+          <span class="tool-icon">↗</span>
+          <h3>URL Encoder</h3>
+          <p>Encode and decode URL components.</p>
+          <span class="tool-arrow">Explore →</span>
+        </button>
+      </section>
+
+      <!-- Password Generator -->
+      <section class="password-panel" id="passwordPanel" hidden>
+        <button class="back-button" type="button">← Back to tools</button>
+        <h2>Password Generator</h2>
+        <p>Generate a random password on your device.</p>
+
+        <label for="passwordLength">
+          Password length: <span id="lengthValue">20</span>
+        </label>
+
+        <input type="range" id="passwordLength" min="16" max="128" value="20" />
+
+        <div class="options">
+          <label>
+            <input type="checkbox" id="uppercase" checked />
+            Uppercase (A-Z)
+          </label>
+
+          <label>
+            <input type="checkbox" id="lowercase" checked />
+            Lowercase (a-z)
+          </label>
+
+          <label>
+            <input type="checkbox" id="numbers" checked />
+            Numbers (0-9)
+          </label>
+
+          <label>
+            <input type="checkbox" id="symbols" checked />
+            Symbols (!@#$)
+          </label>
+        </div>
+
+        <div class="password-display">
+          <input
+            type="password"
+            id="passwordOutput"
+            placeholder="Your password will appear here"
+            readonly
+            autocomplete="off"
+            spellcheck="false"
+          />
+
+          <button id="togglePassword" type="button">Show</button>
+        </div>
+
+        <div class="strength-section">
+          <div class="strength-heading">
+            <span>Password strength</span>
+            <span id="strengthLabel">Not generated</span>
+          </div>
+
+          <progress id="strengthMeter" max="4" value="0"></progress>
+
+          <p id="strengthDetails">
+            Strength is estimated from your selected settings.
+          </p>
+        </div>
+
+        <button id="generateButton">Generate password</button>
+
+        <button id="copyButton">Copy password</button>
+
+        <p id="passwordMessage" role="status" aria-live="polite"></p>
+      </section>
+
+      <!-- SHA Calculator -->
+      <section class="password-panel" id="sha256Panel" hidden>
+        <button class="back-button" type="button">← Back to tools</button>
+        <h2>SHA-256 Calculator</h2>
+        <p>Calculate a SHA-256 hash of your text locally.</p>
+
+        <label for="hashInput">Enter your text</label>
+
+        <textarea
+          id="hashInput"
+          placeholder="Type or paste text here..."
+          rows="5"
+          spellcheck="false"
+        ></textarea>
+
+        <button id="hashButton" type="button">Calculate SHA-256</button>
+
+        <label for="hashOutput">SHA-256 hash</label>
+
+        <textarea
+          id="hashOutput"
+          placeholder="Your hash will appear here..."
+          rows="4"
+          readonly
+          spellcheck="false"
+        ></textarea>
+
+        <button id="copyHashButton" type="button">Copy hash</button>
+
+        <button id="clearHashButton" type="button">Clear</button>
+
+        <p id="hashMessage" role="status" aria-live="polite"></p>
+      </section>
+
+      <!-- Base64 -->
+      <section class="password-panel" id="base64Panel" hidden>
+        <button class="back-button" type="button">← Back to tools</button>
+        <h2>Base64 Encoder / Decoder</h2>
+        <p>Convert text to Base64 or decode Base64 back to text.</p>
+
+        <label for="base64Input">Input</label>
+        <textarea
+          id="base64Input"
+          placeholder="Enter text or Base64 here..."
+          rows="5"
+          spellcheck="false"
+        ></textarea>
+
+        <button id="encodeButton" type="button">Encode to Base64</button>
+
+        <button id="decodeButton" type="button">Decode from Base64</button>
+
+        <label for="base64Output">Result</label>
+        <textarea
+          id="base64Output"
+          placeholder="Your result will appear here..."
+          rows="5"
+          readonly
+          spellcheck="false"
+        ></textarea>
+
+        <button id="copyBase64Button" type="button">Copy result</button>
+
+        <button id="clearBase64Button" type="button">Clear</button>
+
+        <p id="base64Message" role="status" aria-live="polite"></p>
+      </section>
+
+      <!-- URL -->
+      <section class="password-panel" id="urlPanel" hidden>
+        <button class="back-button" type="button">← Back to tools</button>
+        <h2>URL Encoder / Decoder</h2>
+        <p>Encode or decode text for use in URLs.</p>
+
+        <label for="urlInput">Input</label>
+        <textarea
+          id="urlInput"
+          placeholder="Enter text or encoded URL component..."
+          rows="5"
+          spellcheck="false"
+        ></textarea>
+
+        <button id="urlEncodeButton" type="button">Encode URL Component</button>
+
+        <button id="urlDecodeButton" type="button">Decode URL Component</button>
+
+        <label for="urlOutput">Result</label>
+        <textarea
+          id="urlOutput"
+          placeholder="Your result will appear here..."
+          rows="5"
+          readonly
+          spellcheck="false"
+        ></textarea>
+
+        <button id="copyUrlButton" type="button">Copy result</button>
+
+        <button id="clearUrlButton" type="button">Clear</button>
+
+        <p id="urlMessage" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="password-panel" id="aboutPanel" hidden>
+        <button class="back-button" type="button">← Back to tools</button>
+
+        <h2>About Privacy Pocket</h2>
+
+        <p>
+          Privacy Pocket is a collection of useful everyday tools designed to
+          work locally on your device.
+        </p>
+
+        <div class="about-card">
+          <h3>Our principles</h3>
+          <ul>
+            <li>Offline-first functionality</li>
+            <li>No user accounts</li>
+            <li>No advertisements</li>
+            <li>No analytics or tracking</li>
+            <li>No unnecessary permissions</li>
+          </ul>
+        </div>
+
+        <div class="about-card">
+          <h3>Created by</h3>
+          <p class="creator-name">Thal'</p>
+          <p>A personal project built with privacy in mind.</p>
+        </div>
+
+        <div class="about-card">
+          <h3>Application information</h3>
+          <p>App: Privacy Pocket</p>
+          <p>Version: 1.0.0</p>
+          <p>Platform: Android</p>
+        </div>
+
+        <p class="about-note">Simple tools. Private by design.</p>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Privacy Pocket · Offline-first tools</p>
+      <p class="brand-credit">A project by <strong>Thal'</strong></p>
+    </footer>
+
+    <script src="js/app.js"></script>
+  </body>
+</html>
