@@ -1,0 +1,25 @@
+Privacy Pocket is a collection of practical privacy tools designed to work locally on your device.
+
+FEATURES
+
+• Secure Password Generator
+Generate strong passwords using cryptographically secure random values. Choose the length and character types.
+
+• SHA-256 Hash Calculator
+Calculate SHA-256 hashes from text.
+
+• Base64 Encoder and Decoder
+Encode text into Base64 or decode Base64 back into readable text.
+
+• URL Encoder and Decoder
+Encode or decode URL components.
+
+PRIVACY
+
+• No account required.
+• No advertisements or analytics.
+• No unnecessary permissions.
+• Core tools work offline.
+• Your input is processed locally on your device.
+
+A project by Thal'.
