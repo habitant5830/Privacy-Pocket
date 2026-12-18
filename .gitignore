@@ -20,3 +20,7 @@ key.properties
 
 # Operating system
 .DS_Store
+
+# Release APK files
+*.apk
+

@@ -1,3 +1,4 @@
+
 apply plugin: 'com.android.application'
 
 def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
@@ -7,32 +8,48 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+def releaseStoreFile = project.findProperty("PRIVACY_POCKET_STORE_FILE")
+def releaseStorePassword = project.findProperty("PRIVACY_POCKET_STORE_PASSWORD")
+def releaseKeyAlias = project.findProperty("PRIVACY_POCKET_KEY_ALIAS")
+def releaseKeyPassword = project.findProperty("PRIVACY_POCKET_KEY_PASSWORD")
+
+def releaseSigningAvailable = releaseStoreFile &&
+    releaseStorePassword &&
+    releaseKeyAlias &&
+    releaseKeyPassword
+
 android {
     namespace = "io.github.immodest0178.privacypocket"
     compileSdk = rootProject.ext.compileSdkVersion
+
     defaultConfig {
         applicationId "io.github.immodest0178.privacypocket"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
         aaptOptions {
-             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
-             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+
     signingConfigs {
-        release {
-            storeFile file(project.property("PRIVACY_POCKET_STORE_FILE"))
-            storePassword project.property("PRIVACY_POCKET_STORE_PASSWORD")
-            keyAlias project.property("PRIVACY_POCKET_KEY_ALIAS")
-            keyPassword project.property("PRIVACY_POCKET_KEY_PASSWORD")
+        if (releaseSigningAvailable) {
+            release {
+                storeFile file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
         }
     }
+
     buildTypes {
         release {
-            signingConfig signingConfigs.release
+            if (releaseSigningAvailable) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
