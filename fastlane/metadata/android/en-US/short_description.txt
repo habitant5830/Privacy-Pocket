@@ -1,1 +1,1 @@
-Offline-first privacy tools for passwords, hashes and encoding
+Offline-first privacy utilities for everyday use

@@ -1,25 +1,24 @@
-Privacy Pocket is a collection of practical privacy tools designed to work locally on your device.
+Privacy Pocket is a collection of everyday privacy utilities designed to work locally on your Android device.
 
 FEATURES
 
-• Secure Password Generator
-Generate strong passwords using cryptographically secure random values. Choose the length and character types.
+• Password Generator
+Generate passwords with configurable length and character options.
 
-• SHA-256 Hash Calculator
-Calculate SHA-256 hashes from text.
+• SHA-256 Calculator
+Calculate SHA-256 hashes locally.
 
 • Base64 Encoder and Decoder
-Encode text into Base64 or decode Base64 back into readable text.
+Encode and decode Base64 text.
 
 • URL Encoder and Decoder
-Encode or decode URL components.
+Encode and decode URL components.
 
 PRIVACY
 
-• No account required.
-• No advertisements or analytics.
-• No unnecessary permissions.
-• Core tools work offline.
-• Your input is processed locally on your device.
+• Works offline-first.
+• No accounts required.
+• No advertisements.
+• No analytics.
 
-A project by Thal'.
+Privacy Pocket brings useful everyday tools together in one simple application.

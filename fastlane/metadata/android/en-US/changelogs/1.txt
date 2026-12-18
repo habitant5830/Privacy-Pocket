@@ -1,3 +1,6 @@
-Initial release of Privacy Pocket.
+Initial release.
 
-Includes secure password generation, SHA-256 hashing, Base64 encoding and decoding, and URL encoding and decoding.
+- Password generator
+- SHA-256 calculator
+- Base64 encoder and decoder
+- URL encoder and decoder
