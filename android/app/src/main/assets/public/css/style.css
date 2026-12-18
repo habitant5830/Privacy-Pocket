@@ -14,24 +14,129 @@
 :root {
   color-scheme: light;
 
-  --background: #f7f7fa;
+  /* Midnight Indigo — default */
+  --background: #f4f0fa;
   --surface: #ffffff;
-  --surface-hover: #f0edf7;
+  --surface-hover: #eae3f5;
 
-  --text: #20202b;
-  --muted: #686879;
+  --text: #292334;
+  --muted: #6f687a;
 
-  --accent: #e0d2ff;
-  --accent-strong: #6b55a3;
+  --accent: #dcd0f1;
+  --accent-strong: #59477f;
   --accent-secondary: #dccba5;
   --gold-text: #80652f;
 
-  --border: #e4e1ec;
-
-  --shadow: 0 6px 22px rgba(32, 32, 43, 0.05);
+  --border: #e5dded;
+  --shadow: 0 6px 22px rgba(41, 35, 52, 0.06);
 
   --radius-card: 18px;
   --radius-control: 10px;
+}
+
+/* 2. Ocean Breeze */
+:root[data-theme="ocean-breeze"] {
+  --background: #eaf5f6;
+  --surface: #ffffff;
+  --surface-hover: #ddedef;
+  --text: #1d3035;
+  --muted: #60777c;
+  --accent: #c5e5e8;
+  --accent-strong: #286a78;
+  --accent-secondary: #c8dcd8;
+  --gold-text: #6c7560;
+  --border: #d5e6e7;
+  --shadow: 0 6px 22px rgba(29, 48, 53, 0.06);
+}
+
+/* 3. Sage Garden */
+:root[data-theme="sage-garden"] {
+  --background: #eff4e9;
+  --surface: #ffffff;
+  --surface-hover: #e4ecd9;
+  --text: #293326;
+  --muted: #687260;
+  --accent: #d7e5c8;
+  --accent-strong: #527442;
+  --accent-secondary: #d9d3b4;
+  --gold-text: #766b42;
+  --border: #dde6d5;
+  --shadow: 0 6px 22px rgba(41, 51, 38, 0.06);
+}
+
+/* 4. Terracotta */
+:root[data-theme="terracotta"] {
+  --background: #fbf0e9;
+  --surface: #ffffff;
+  --surface-hover: #f5e3d8;
+  --text: #352923;
+  --muted: #79685e;
+  --accent: #f2d2c0;
+  --accent-strong: #a65335;
+  --accent-secondary: #e9cba9;
+  --gold-text: #80623c;
+  --border: #ebddd3;
+  --shadow: 0 6px 22px rgba(53, 41, 35, 0.06);
+}
+
+/* 5. Rose Quartz */
+:root[data-theme="rose-quartz"] {
+  --background: #faf0f5;
+  --surface: #ffffff;
+  --surface-hover: #f3e1ea;
+  --text: #342630;
+  --muted: #796875;
+  --accent: #f0d5e2;
+  --accent-strong: #965575;
+  --accent-secondary: #e8cfd7;
+  --gold-text: #82605e;
+  --border: #eadce4;
+  --shadow: 0 6px 22px rgba(52, 38, 48, 0.06);
+}
+
+/* 6. Arctic Sky */
+:root[data-theme="arctic-sky"] {
+  --background: #eff5fc;
+  --surface: #ffffff;
+  --surface-hover: #dfeaf7;
+  --text: #202d3e;
+  --muted: #657386;
+  --accent: #d5e5f8;
+  --accent-strong: #426b9c;
+  --accent-secondary: #d4dfe9;
+  --gold-text: #6f7180;
+  --border: #dce5f0;
+  --shadow: 0 6px 22px rgba(32, 45, 62, 0.06);
+}
+
+/* 7. Amethyst Bloom */
+:root[data-theme="amethyst-bloom"] {
+  --background: #f3effa;
+  --surface: #ffffff;
+  --surface-hover: #e8dff5;
+  --text: #2f273c;
+  --muted: #71677f;
+  --accent: #e3d8f3;
+  --accent-strong: #70529d;
+  --accent-secondary: #dccfea;
+  --gold-text: #79618d;
+  --border: #e5dcef;
+  --shadow: 0 6px 22px rgba(47, 39, 60, 0.06);
+}
+
+/* 8. Champagne */
+:root[data-theme="champagne"] {
+  --background: #f5f1e8;
+  --surface: #ffffff;
+  --surface-hover: #ece4d4;
+  --text: #332f26;
+  --muted: #756e60;
+  --accent: #e9ddbf;
+  --accent-strong: #8065a8;
+  --accent-secondary: #e4d2a9;
+  --gold-text: #80652f;
+  --border: #e8e0d1;
+  --shadow: 0 6px 22px rgba(51, 47, 38, 0.06);
 }
 
 body {
@@ -474,8 +579,24 @@ button:active {
   font-size: 14px;
 }
 
-.about-button {
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   flex-shrink: 0;
+}
+
+.header-actions .about-button {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.header-actions .about-button svg {
+  display: block;
 }
 
 .back-button:hover,
@@ -533,6 +654,45 @@ body.tool-open .tools {
   letter-spacing: 0.3px;
 }
 
+/* Software update checker */
+
+#check-updates-btn {
+  width: 100%;
+  margin-top: 12px;
+  padding: 13px;
+  border: 1px solid #c9b8ef;
+  border-radius: var(--radius-control);
+  background: var(--accent);
+  color: #242033;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#check-updates-btn:hover {
+  background: #d5c2fa;
+}
+
+#check-updates-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+#update-status {
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+#update-status a {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--accent-strong);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
 /* 14. Footer */
 
 .app-footer,
@@ -565,6 +725,82 @@ textarea:focus-visible {
 
 .password-panel [hidden] {
   display: none;
+}
+
+/* Appearance theme selector */
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.theme-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.theme-option[aria-pressed="true"] {
+  border: 2px solid var(--accent-strong);
+  padding: 11px;
+  background: var(--surface-hover);
+  font-weight: 600;
+}
+
+.theme-option:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 3px;
+}
+
+.theme-swatch {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.swatch-indigo {
+  background: linear-gradient(135deg, #f4f0fa 50%, #59477f 50%);
+}
+.swatch-ocean {
+  background: linear-gradient(135deg, #eaf5f6 50%, #286a78 50%);
+}
+.swatch-sage {
+  background: linear-gradient(135deg, #eff4e9 50%, #527442 50%);
+}
+.swatch-terracotta {
+  background: linear-gradient(135deg, #fbf0e9 50%, #a65335 50%);
+}
+.swatch-rose {
+  background: linear-gradient(135deg, #faf0f5 50%, #965575 50%);
+}
+.swatch-arctic {
+  background: linear-gradient(135deg, #eff5fc 50%, #426b9c 50%);
+}
+.swatch-amethyst {
+  background: linear-gradient(135deg, #f3effa 50%, #70529d 50%);
+}
+.swatch-champagne {
+  background: linear-gradient(135deg, #f5f1e8 50%, #8065a8 50%);
+}
+
+@media (max-width: 360px) {
+  .theme-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* 16. Small screens */

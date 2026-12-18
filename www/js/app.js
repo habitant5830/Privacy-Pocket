@@ -16,6 +16,40 @@ const strengthMeter = document.getElementById("strengthMeter");
 const strengthLabel = document.getElementById("strengthLabel");
 const strengthDetails = document.getElementById("strengthDetails");
 
+const appearanceTool = document.getElementById("appearanceTool");
+const appearancePanel = document.getElementById("appearancePanel");
+
+const range = 0x100000000;
+const randomValues = new Uint32Array(1);
+
+const sha256Tool = document.getElementById("sha256Tool");
+const sha256Panel = document.getElementById("sha256Panel");
+
+const hashInput = document.getElementById("hashInput");
+const hashOutput = document.getElementById("hashOutput");
+
+const hashButton = document.getElementById("hashButton");
+const copyHashButton = document.getElementById("copyHashButton");
+const clearHashButton = document.getElementById("clearHashButton");
+
+const hashMessage = document.getElementById("hashMessage");
+
+const urlTool = document.getElementById("urlTool");
+const urlPanel = document.getElementById("urlPanel");
+
+const urlInput = document.getElementById("urlInput");
+const urlOutput = document.getElementById("urlOutput");
+
+const urlEncodeButton = document.getElementById("urlEncodeButton");
+const urlDecodeButton = document.getElementById("urlDecodeButton");
+const copyUrlButton = document.getElementById("copyUrlButton");
+const clearUrlButton = document.getElementById("clearUrlButton");
+
+const urlMessage = document.getElementById("urlMessage");
+
+const aboutPanel = document.getElementById("aboutPanel");
+const aboutTool = document.getElementById("aboutTool");
+
 // Update displayed password length
 passwordLength.addEventListener("input", () => {
   lengthValue.textContent = passwordLength.value;
@@ -23,10 +57,7 @@ passwordLength.addEventListener("input", () => {
 
 // Generate an unbiased secure random integer
 function secureRandomInt(max) {
-  const range = 0x100000000;
   const limit = range - (range % max);
-  const randomValues = new Uint32Array(1);
-
   let value;
 
   do {
@@ -188,7 +219,9 @@ function updatePasswordStrength() {
   strengthMeter.value = score;
   strengthLabel.textContent = label;
 
-  strengthDetails.textContent = `Approximately ${Math.floor(estimatedBits)} bits based on your settings.`;
+  strengthDetails.textContent = `Approximately ${Math.floor(
+    estimatedBits,
+  )} bits based on your settings.`;
 }
 
 // Update estimate when settings change
@@ -202,20 +235,6 @@ passwordLength.addEventListener("input", updatePasswordStrength);
 
 // Show initial estimate
 updatePasswordStrength();
-
-// SHA Calculator
-
-const sha256Tool = document.getElementById("sha256Tool");
-const sha256Panel = document.getElementById("sha256Panel");
-
-const hashInput = document.getElementById("hashInput");
-const hashOutput = document.getElementById("hashOutput");
-
-const hashButton = document.getElementById("hashButton");
-const copyHashButton = document.getElementById("copyHashButton");
-const clearHashButton = document.getElementById("clearHashButton");
-
-const hashMessage = document.getElementById("hashMessage");
 
 // Calculate SHA-256
 async function calculateSHA256() {
@@ -235,9 +254,7 @@ async function calculateSHA256() {
 
   try {
     const encodedText = new TextEncoder().encode(text);
-
     const hashBuffer = await crypto.subtle.digest("SHA-256", encodedText);
-
     const hashArray = Array.from(new Uint8Array(hashBuffer));
 
     const hashHex = hashArray
@@ -245,7 +262,6 @@ async function calculateSHA256() {
       .join("");
 
     hashOutput.value = hashHex;
-
     hashMessage.textContent = "SHA-256 calculated successfully.";
   } catch (error) {
     hashMessage.textContent = "Unable to calculate the hash.";
@@ -382,24 +398,7 @@ clearBase64Button.addEventListener("click", () => {
   base64Message.textContent = "";
 });
 
-// URL
-
 // URL Encoder / Decoder
-
-const urlTool = document.getElementById("urlTool");
-const urlPanel = document.getElementById("urlPanel");
-
-const urlInput = document.getElementById("urlInput");
-const urlOutput = document.getElementById("urlOutput");
-
-const urlEncodeButton = document.getElementById("urlEncodeButton");
-const urlDecodeButton = document.getElementById("urlDecodeButton");
-const copyUrlButton = document.getElementById("copyUrlButton");
-const clearUrlButton = document.getElementById("clearUrlButton");
-
-const urlMessage = document.getElementById("urlMessage");
-
-// Open URL tool
 
 // Encode URL component
 function encodeUrl() {
@@ -468,10 +467,112 @@ clearUrlButton.addEventListener("click", () => {
   urlMessage.textContent = "";
 });
 
-// App navigation
+// Check for Privacy Pocket updates
+const CURRENT_VERSION = "1.1";
+const RELEASES_API =
+  "https://api.github.com/repos/habitant5830/Privacy-Pocket/releases/latest";
 
-const aboutPanel = document.getElementById("aboutPanel");
-const aboutTool = document.getElementById("aboutTool");
+const updateButton = document.getElementById("check-updates-btn");
+const updateStatus = document.getElementById("update-status");
+
+function compareVersions(current, latest) {
+  const a = current.replace(/^v/i, "").split(".").map(Number);
+  const b = latest.replace(/^v/i, "").split(".").map(Number);
+
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    const difference = (b[i] || 0) - (a[i] || 0);
+    if (difference !== 0) return difference;
+  }
+
+  return 0;
+}
+
+updateButton.addEventListener("click", async () => {
+  updateButton.disabled = true;
+  updateStatus.textContent = "Checking for updates...";
+
+  try {
+    const response = await fetch(RELEASES_API, {
+      headers: { Accept: "application/vnd.github+json" },
+    });
+
+    if (!response.ok) {
+      throw new Error(
+        response.status === 404
+          ? "No published releases found."
+          : "Unable to check for updates. Please try again later.",
+      );
+    }
+
+    const release = await response.json();
+
+    if (release.draft || release.prerelease) {
+      throw new Error("No stable release information is available.");
+    }
+
+    const latestVersion = release.tag_name;
+
+    updateStatus.textContent =
+      compareVersions(CURRENT_VERSION, latestVersion) < 0
+        ? `A newer version (${latestVersion}) is available. `
+        : `You are using the latest version (${CURRENT_VERSION}).`;
+
+    if (compareVersions(CURRENT_VERSION, latestVersion) < 0) {
+      const link = document.createElement("a");
+      link.href = release.html_url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "View release on GitHub";
+      updateStatus.appendChild(link);
+    }
+  } catch (error) {
+    updateStatus.textContent =
+      error.message || "Something went wrong while checking for updates.";
+  } finally {
+    updateButton.disabled = false;
+  }
+});
+
+// Appearance theme selector
+const availableThemes = [
+  "midnight-indigo",
+  "ocean-breeze",
+  "sage-garden",
+  "terracotta",
+  "rose-quartz",
+  "arctic-sky",
+  "amethyst-bloom",
+  "champagne",
+];
+
+const themeOptions = document.querySelectorAll("[data-theme-choice]");
+
+function applyTheme(theme) {
+  if (!availableThemes.includes(theme)) return;
+
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem("privacy-pocket-theme", theme);
+
+  themeOptions.forEach((option) => {
+    const selected = option.dataset.themeChoice === theme;
+    option.setAttribute("aria-pressed", String(selected));
+  });
+}
+
+// Restore saved theme, or use Midnight Indigo by default
+const savedTheme = localStorage.getItem("privacy-pocket-theme");
+applyTheme(
+  availableThemes.includes(savedTheme) ? savedTheme : "midnight-indigo",
+);
+
+// Handle theme selection
+themeOptions.forEach((option) => {
+  option.addEventListener("click", () => {
+    applyTheme(option.dataset.themeChoice);
+  });
+});
+
+// App navigation
 
 const toolPanels = [
   passwordPanel,
@@ -479,6 +580,7 @@ const toolPanels = [
   base64Panel,
   urlPanel,
   aboutPanel,
+  appearancePanel,
 ];
 
 function openTool(selectedPanel) {
@@ -534,6 +636,10 @@ urlTool.addEventListener("click", () => {
 // Open About screen
 aboutTool.addEventListener("click", () => {
   openTool(aboutPanel);
+});
+
+appearanceTool.addEventListener("click", () => {
+  openTool(appearancePanel);
 });
 
 document.addEventListener("click", (event) => {

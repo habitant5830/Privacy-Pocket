@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -21,7 +21,56 @@
         </div>
       </div>
 
-      <button class="about-button" id="aboutTool" type="button">About</button>
+      <div class="header-actions">
+        <button
+          class="about-button"
+          id="appearanceTool"
+          type="button"
+          aria-label="Appearance"
+          title="Appearance"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="m14 6 4 4" />
+            <path d="M13.5 6.5 18 2l4 4-4.5 4.5" />
+            <path d="M12 8 5 15a4 4 0 0 0 5.7 5.7l7-7" />
+            <path d="M5 15c-2 0-3 1-3 3 0 1.5 1 2.5 2.5 2.5" />
+          </svg>
+        </button>
+
+        <button
+          class="about-button"
+          id="aboutTool"
+          type="button"
+          aria-label="About"
+          title="About"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M9.6 9a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2-2.4 4" />
+            <path d="M12 17h.01" />
+          </svg>
+        </button>
+      </div>
     </header>
 
     <main>
@@ -263,11 +312,110 @@
         <div class="about-card">
           <h3>Application information</h3>
           <p>App: Privacy Pocket</p>
-          <p>Version: 1.0.0</p>
+          <p>Version: 1.1</p>
           <p>Platform: Android</p>
         </div>
 
+        <div class="about-card">
+          <h3>Software updates</h3>
+          <p>Check whether a newer version of Privacy Pocket is available.</p>
+
+          <button id="check-updates-btn" type="button">
+            Check for updates
+          </button>
+
+          <p id="update-status" class="about-note" aria-live="polite"></p>
+        </div>
+
         <p class="about-note">Simple tools. Private by design.</p>
+      </section>
+      <section class="password-panel" id="appearancePanel" hidden>
+        <button class="back-button" type="button">← Back to tools</button>
+
+        <h2>Appearance</h2>
+        <p>Choose a colour theme for Privacy Pocket.</p>
+
+        <div class="theme-grid" id="theme-grid">
+          <button
+            class="theme-option"
+            type="button"
+            data-theme-choice="midnight-indigo"
+            aria-pressed="false"
+          >
+            <span class="theme-swatch swatch-indigo"></span>
+            <span>Midnight Indigo</span>
+          </button>
+
+          <button
+            class="theme-option"
+            type="button"
+            data-theme-choice="ocean-breeze"
+            aria-pressed="false"
+          >
+            <span class="theme-swatch swatch-ocean"></span>
+            <span>Ocean Breeze</span>
+          </button>
+
+          <button
+            class="theme-option"
+            type="button"
+            data-theme-choice="sage-garden"
+            aria-pressed="false"
+          >
+            <span class="theme-swatch swatch-sage"></span>
+            <span>Sage Garden</span>
+          </button>
+
+          <button
+            class="theme-option"
+            type="button"
+            data-theme-choice="terracotta"
+            aria-pressed="false"
+          >
+            <span class="theme-swatch swatch-terracotta"></span>
+            <span>Terracotta</span>
+          </button>
+
+          <button
+            class="theme-option"
+            type="button"
+            data-theme-choice="rose-quartz"
+            aria-pressed="false"
+          >
+            <span class="theme-swatch swatch-rose"></span>
+            <span>Rose Quartz</span>
+          </button>
+
+          <button
+            class="theme-option"
+            type="button"
+            data-theme-choice="arctic-sky"
+            aria-pressed="false"
+          >
+            <span class="theme-swatch swatch-arctic"></span>
+            <span>Arctic Sky</span>
+          </button>
+
+          <button
+            class="theme-option"
+            type="button"
+            data-theme-choice="amethyst-bloom"
+            aria-pressed="false"
+          >
+            <span class="theme-swatch swatch-amethyst"></span>
+            <span>Amethyst Bloom</span>
+          </button>
+
+          <button
+            class="theme-option"
+            type="button"
+            data-theme-choice="champagne"
+            aria-pressed="false"
+          >
+            <span class="theme-swatch swatch-champagne"></span>
+            <span>Champagne</span>
+          </button>
+        </div>
       </section>
     </main>
 
