@@ -856,7 +856,21 @@ clearLinkHistoryButton.addEventListener("click", () => {
 renderLinkHistory();
 
 // Check for Privacy Pocket updates
-const CURRENT_VERSION = "1.1";
+const appVersionElement = document.getElementById("app-version");
+
+async function loadInstalledAppVersion() {
+  const result = await AppPermission.getAppVersion();
+  const version = result.version;
+
+  appVersionElement.textContent = `Version: ${version}`;
+
+  return version;
+}
+
+loadInstalledAppVersion().catch((error) => {
+  appVersionElement.textContent = "Version: Unavailable";
+  console.error("Unable to retrieve app version:", error);
+});
 const RELEASES_API =
   "https://api.github.com/repos/habitant5830/Privacy-Pocket/releases/latest";
 
@@ -880,6 +894,8 @@ updateButton.addEventListener("click", async () => {
   updateStatus.textContent = "Checking for updates...";
 
   try {
+    const currentVersion = await loadInstalledAppVersion();
+
     const response = await fetch(RELEASES_API, {
       headers: { Accept: "application/vnd.github+json" },
     });
@@ -899,13 +915,16 @@ updateButton.addEventListener("click", async () => {
     }
 
     const latestVersion = release.tag_name;
+    const comparison = compareVersions(currentVersion, latestVersion);
 
     updateStatus.textContent =
-      compareVersions(CURRENT_VERSION, latestVersion) < 0
+      comparison > 0
         ? `A newer version (${latestVersion}) is available. `
-        : `You are using the latest version (${CURRENT_VERSION}).`;
+        : comparison === 0
+        ? `You are using the latest version (${currentVersion}).`
+        : `Your installed version (${currentVersion}) is newer than the latest published release (${latestVersion}).`;
 
-    if (compareVersions(CURRENT_VERSION, latestVersion) < 0) {
+    if (comparison > 0) {
       const link = document.createElement("a");
       link.href = release.html_url;
       link.target = "_blank";

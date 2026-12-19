@@ -19,6 +19,22 @@ import java.util.List;
 public class AppPermissionPlugin extends Plugin {
 
     @PluginMethod
+    public void getAppVersion(PluginCall call) {
+        try {
+            String version = getContext()
+                .getPackageManager()
+                .getPackageInfo(getContext().getPackageName(), 0)
+                .versionName;
+
+            JSObject response = new JSObject();
+            response.put("version", version);
+
+            call.resolve(response);
+        } catch (Exception e) {
+            call.reject("Unable to retrieve app version", e);
+        }
+    }
+
     public void getPermissionOverview(PluginCall call) {
         PackageManager pm = getContext().getPackageManager();
 

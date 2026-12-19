@@ -626,7 +626,8 @@ button:disabled {
 /* Hide home screen when a tool is open */
 
 body.tool-open .welcome,
-body.tool-open .tools {
+body.tool-open .tools,
+body.tool-open .privacy-overview-card {
   display: none;
 }
 
