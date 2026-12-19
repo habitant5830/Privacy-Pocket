@@ -47,6 +47,46 @@ const clearUrlButton = document.getElementById("clearUrlButton");
 
 const urlMessage = document.getElementById("urlMessage");
 
+// Link Privacy Inspector
+const linkInspectorInput = document.getElementById("linkInspectorInput");
+const cleanLinkButton = document.getElementById("cleanLinkButton");
+const linkInspectorMessage = document.getElementById("linkInspectorMessage");
+const linkCleaningReport = document.getElementById("linkCleaningReport");
+const removedParameterCount = document.getElementById("removedParameterCount");
+const originalLinkOutput = document.getElementById("originalLinkOutput");
+const cleanedLinkOutput = document.getElementById("cleanedLinkOutput");
+const copyCleanedLinkButton = document.getElementById("copyCleanedLinkButton");
+const removedParameterList = document.getElementById("removedParameterList");
+const linkHistoryList = document.getElementById("linkHistoryList");
+const clearLinkHistoryButton = document.getElementById(
+  "clearLinkHistoryButton",
+);
+const linkInspectorTool = document.getElementById("linkInspectorTool");
+const linkInspectorPanel = document.getElementById("linkInspectorPanel");
+
+// QR Privacy Preview
+const qrPreviewTool = document.getElementById("qrPreviewTool");
+const qrPreviewPanel = document.getElementById("qrPreviewPanel");
+
+const scanQrButton = document.getElementById("scanQrButton");
+const pickQrImageButton = document.getElementById("pickQrImageButton");
+const qrMessage = document.getElementById("qrMessage");
+const qrResult = document.getElementById("qrResult");
+const qrContent = document.getElementById("qrContent");
+const qrDomainSection = document.getElementById("qrDomainSection");
+const qrDomain = document.getElementById("qrDomain");
+const qrTrackingSection = document.getElementById("qrTrackingSection");
+const qrTrackingList = document.getElementById("qrTrackingList");
+const copyQrContentButton = document.getElementById("copyQrContentButton");
+
+const qrHistoryList = document.getElementById("qrHistoryList");
+const qrHistoryEmpty = document.getElementById("qrHistoryEmpty");
+const clearQrHistoryButton = document.getElementById("clearQrHistoryButton");
+
+// Native plugins
+const BarcodeScanner = capacitorBarcodeScanner.BarcodeScanner;
+const FilePicker = capacitorFilePicker.FilePicker;
+
 const aboutPanel = document.getElementById("aboutPanel");
 const aboutTool = document.getElementById("aboutTool");
 
@@ -467,6 +507,260 @@ clearUrlButton.addEventListener("click", () => {
   urlMessage.textContent = "";
 });
 
+// Link Privacy Inspector
+
+const LINK_HISTORY_KEY = "privacy-pocket-link-history";
+
+const trackingParameters = new Set([
+  "fbclid",
+  "gclid",
+  "dclid",
+  "gbraid",
+  "wbraid",
+  "msclkid",
+  "twclid",
+  "ttclid",
+  "igshid",
+  "mc_cid",
+  "mc_eid",
+  "_hsenc",
+  "_hsmi",
+  "mkt_tok",
+  "vero_id",
+  "vero_conv",
+  "oly_anon_id",
+  "oly_enc_id",
+  "s_cid",
+  "rb_clickid",
+  "wickedid",
+  "yclid",
+  "srsltid",
+  "ref_src",
+  "ref_url",
+]);
+
+let linkHistory = [];
+
+try {
+  const savedHistory = localStorage.getItem(LINK_HISTORY_KEY);
+  const parsedHistory = savedHistory ? JSON.parse(savedHistory) : [];
+
+  if (Array.isArray(parsedHistory)) {
+    linkHistory = parsedHistory;
+  }
+} catch {
+  linkHistory = [];
+}
+
+function isTrackingParameter(name) {
+  const lowerName = name.toLowerCase();
+
+  return lowerName.startsWith("utm_") || trackingParameters.has(lowerName);
+}
+
+function cleanLink() {
+  const original = linkInspectorInput.value.trim();
+
+  if (!original) {
+    linkInspectorMessage.textContent = "Please enter a link.";
+    linkCleaningReport.hidden = true;
+    return;
+  }
+
+  let url;
+
+  try {
+    url = new URL(original);
+
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      throw new Error("Unsupported protocol");
+    }
+  } catch {
+    linkInspectorMessage.textContent =
+      "Please enter a valid HTTP or HTTPS link.";
+    linkCleaningReport.hidden = true;
+    return;
+  }
+
+  const removed = [];
+
+  for (const [name, value] of url.searchParams.entries()) {
+    if (isTrackingParameter(name)) {
+      removed.push({ name, value });
+    }
+  }
+
+  for (const item of removed) {
+    url.searchParams.delete(item.name);
+  }
+
+  const cleaned = url.toString();
+
+  originalLinkOutput.value = original;
+  cleanedLinkOutput.value = cleaned;
+  removedParameterCount.textContent = String(removed.length);
+
+  removedParameterList.replaceChildren();
+
+  if (removed.length === 0) {
+    const item = document.createElement("li");
+    item.textContent = "No known tracking parameters found.";
+    removedParameterList.appendChild(item);
+  } else {
+    for (const parameter of removed) {
+      const item = document.createElement("li");
+      item.textContent = `${parameter.name} = ${parameter.value}`;
+      removedParameterList.appendChild(item);
+    }
+  }
+
+  linkCleaningReport.hidden = false;
+
+  linkInspectorMessage.textContent = removed.length
+    ? "Tracking parameters removed successfully."
+    : "No known tracking parameters found.";
+
+  linkHistory.unshift({
+    id: `${Date.now()}-${Math.random()}`,
+    date: new Date().toISOString(),
+    original,
+    cleaned,
+    removed,
+  });
+
+  linkHistory = linkHistory.slice(0, 50);
+
+  saveLinkHistory();
+  renderLinkHistory();
+}
+
+function saveLinkHistory() {
+  try {
+    localStorage.setItem(LINK_HISTORY_KEY, JSON.stringify(linkHistory));
+  } catch {
+    linkInspectorMessage.textContent =
+      "Result created, but local history could not be saved.";
+  }
+}
+
+cleanLinkButton.addEventListener("click", cleanLink);
+
+function renderLinkHistory() {
+  linkHistoryList.replaceChildren();
+
+  if (linkHistory.length === 0) {
+    const message = document.createElement("p");
+    message.textContent = "No cleaning history yet.";
+    linkHistoryList.appendChild(message);
+    clearLinkHistoryButton.disabled = true;
+    return;
+  }
+
+  clearLinkHistoryButton.disabled = false;
+
+  linkHistory.forEach((entry) => {
+    const container = document.createElement("details");
+    container.className = "link-history-entry";
+
+    const summary = document.createElement("summary");
+    const date = new Date(entry.date);
+
+    summary.textContent = `${date.toLocaleString()} — ${
+      entry.removed.length
+    } parameter(s) removed`;
+
+    const original = document.createElement("p");
+    original.textContent = `Original: ${entry.original}`;
+
+    const cleaned = document.createElement("p");
+    cleaned.textContent = `Cleaned: ${entry.cleaned}`;
+
+    const removedHeading = document.createElement("p");
+    removedHeading.textContent = "Removed parameters:";
+
+    const removedList = document.createElement("ul");
+
+    if (entry.removed.length === 0) {
+      const item = document.createElement("li");
+      item.textContent = "None";
+      removedList.appendChild(item);
+    } else {
+      entry.removed.forEach((parameter) => {
+        const item = document.createElement("li");
+        item.textContent = `${parameter.name} = ${parameter.value}`;
+        removedList.appendChild(item);
+      });
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "link-history-actions";
+
+    const copyButton = document.createElement("button");
+    copyButton.type = "button";
+    copyButton.textContent = "Copy Cleaned Link";
+
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(entry.cleaned);
+        linkInspectorMessage.textContent = "Cleaned link copied.";
+      } catch {
+        linkInspectorMessage.textContent =
+          "Automatic copying unavailable. Copy the link from the history entry manually.";
+      }
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete";
+
+    deleteButton.addEventListener("click", () => {
+      linkHistory = linkHistory.filter((item) => item.id !== entry.id);
+
+      saveLinkHistory();
+      renderLinkHistory();
+    });
+
+    actions.append(copyButton, deleteButton);
+
+    container.append(
+      summary,
+      original,
+      cleaned,
+      removedHeading,
+      removedList,
+      actions,
+    );
+
+    linkHistoryList.appendChild(container);
+  });
+}
+
+copyCleanedLinkButton.addEventListener("click", async () => {
+  if (!cleanedLinkOutput.value) {
+    linkInspectorMessage.textContent = "There is no cleaned link to copy.";
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(cleanedLinkOutput.value);
+    linkInspectorMessage.textContent = "Cleaned link copied to clipboard.";
+  } catch {
+    cleanedLinkOutput.focus();
+    cleanedLinkOutput.select();
+
+    linkInspectorMessage.textContent =
+      "Automatic copying unavailable. Copy the selected link manually.";
+  }
+});
+
+clearLinkHistoryButton.addEventListener("click", () => {
+  linkHistory = [];
+  saveLinkHistory();
+  renderLinkHistory();
+});
+
+renderLinkHistory();
+
 // Check for Privacy Pocket updates
 const CURRENT_VERSION = "1.1";
 const RELEASES_API =
@@ -579,6 +873,8 @@ const toolPanels = [
   sha256Panel,
   base64Panel,
   urlPanel,
+  linkInspectorPanel,
+  qrPreviewPanel,
   aboutPanel,
   appearancePanel,
 ];
@@ -642,8 +938,302 @@ appearanceTool.addEventListener("click", () => {
   openTool(appearancePanel);
 });
 
+linkInspectorTool.addEventListener("click", () => {
+  openTool(linkInspectorPanel);
+});
+
+qrPreviewTool.addEventListener("click", () => {
+  openTool(qrPreviewPanel);
+});
+
 document.addEventListener("click", (event) => {
   if (event.target.closest(".back-button")) {
     goHome();
   }
 });
+
+// QR Privacy Preview
+
+const qrScannerOverlay = document.getElementById("qrScannerOverlay");
+const stopQrScanButton = document.getElementById("stopQrScanButton");
+
+let qrScanListener = null;
+
+const trackingPatterns = [
+  /^utm_/i,
+  /^fbclid$/i,
+  /^gclid$/i,
+  /^dclid$/i,
+  /^msclkid$/i,
+  /^mc_cid$/i,
+  /^mc_eid$/i,
+  /^igshid$/i,
+  /^twclid$/i,
+  /^ttclid$/i,
+  /^yclid$/i,
+  /^vero_id$/i,
+  /^oly_anon_id$/i,
+  /^oly_enc_id$/i,
+];
+
+function displayQrResult(content) {
+  qrContent.value = content;
+  addQrHistory(content);
+
+  qrResult.hidden = false;
+
+  qrDomainSection.hidden = true;
+  qrTrackingSection.hidden = true;
+  qrTrackingList.innerHTML = "";
+
+  try {
+    const url = new URL(content);
+
+    if (url.hostname) {
+      qrDomain.textContent = url.hostname;
+      qrDomainSection.hidden = false;
+    }
+
+    const trackingParams = [];
+
+    url.searchParams.forEach((value, key) => {
+      if (trackingPatterns.some((pattern) => pattern.test(key))) {
+        trackingParams.push(key);
+      }
+    });
+
+    if (trackingParams.length > 0) {
+      trackingParams.forEach((param) => {
+        const item = document.createElement("li");
+        item.textContent = param;
+        qrTrackingList.appendChild(item);
+      });
+
+      qrTrackingSection.hidden = false;
+    }
+  } catch {
+    // The QR content is not a valid URL.
+  }
+
+  qrMessage.textContent = "QR code decoded successfully. No link was opened.";
+}
+
+function resetQrResult() {
+  qrResult.hidden = true;
+  qrContent.value = "";
+  qrMessage.textContent = "";
+}
+
+async function stopQrScanner() {
+  if (qrScanListener) {
+    await qrScanListener.remove();
+    qrScanListener = null;
+  }
+
+  await BarcodeScanner.stopScan();
+
+  document.body.classList.remove("barcode-scanner-active");
+  qrScannerOverlay.hidden = true;
+}
+
+scanQrButton.addEventListener("click", async () => {
+  resetQrResult();
+
+  try {
+    const permission = await BarcodeScanner.requestPermissions();
+
+    if (permission.camera !== "granted") {
+      qrMessage.textContent = "Camera permission is required to scan QR codes.";
+      return;
+    }
+
+    qrScannerOverlay.hidden = false;
+    document.body.classList.add("barcode-scanner-active");
+
+    qrScanListener = await BarcodeScanner.addListener(
+      "barcodesScanned",
+      async (event) => {
+        const barcode = event.barcodes[0];
+
+        if (!barcode) return;
+
+        const content = barcode.displayValue || barcode.rawValue;
+
+        await stopQrScanner();
+
+        if (content) {
+          displayQrResult(content);
+        } else {
+          qrMessage.textContent = "Could not read the QR code content.";
+        }
+      },
+    );
+
+    await BarcodeScanner.startScan({
+      formats: ["QR_CODE"],
+    });
+  } catch (error) {
+    try {
+      await stopQrScanner();
+    } catch {
+      document.body.classList.remove("barcode-scanner-active");
+      qrScannerOverlay.hidden = true;
+    }
+
+    qrMessage.textContent = "Unable to start the camera scanner.";
+    console.error("QR scanner error:", error);
+  }
+});
+
+stopQrScanButton.addEventListener("click", async () => {
+  try {
+    await stopQrScanner();
+  } catch (error) {
+    console.error("Unable to stop QR scanner:", error);
+  }
+});
+
+pickQrImageButton.addEventListener("click", async () => {
+  resetQrResult();
+
+  try {
+    const result = await FilePicker.pickImages({
+      limit: 1,
+    });
+
+    const file = result.files[0];
+
+    if (!file) return;
+
+    if (!file.path) {
+      qrMessage.textContent = "Unable to access the selected image.";
+      return;
+    }
+
+    const scanResult = await BarcodeScanner.readBarcodesFromImage({
+      path: file.path,
+      formats: ["QR_CODE"],
+    });
+
+    const barcode = scanResult.barcodes[0];
+
+    if (!barcode) {
+      qrMessage.textContent = "No QR code found in that image.";
+      return;
+    }
+
+    const content = barcode.displayValue || barcode.rawValue;
+
+    if (content) {
+      displayQrResult(content);
+    } else {
+      qrMessage.textContent = "Could not read the QR code content.";
+    }
+  } catch (error) {
+    console.error("QR image scanning error:", error);
+    qrMessage.textContent = "Unable to read the selected image.";
+  }
+});
+
+copyQrContentButton.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(qrContent.value);
+    qrMessage.textContent = "QR content copied.";
+  } catch {
+    qrMessage.textContent = "Unable to copy QR content.";
+  }
+});
+
+// QR Scan History
+
+const QR_HISTORY_KEY = "privacy-pocket-qr-history";
+
+let qrHistory = [];
+
+try {
+  const savedHistory = localStorage.getItem(QR_HISTORY_KEY);
+  const parsedHistory = savedHistory ? JSON.parse(savedHistory) : [];
+
+  if (Array.isArray(parsedHistory)) {
+    qrHistory = parsedHistory;
+  }
+} catch {
+  qrHistory = [];
+}
+
+function saveQrHistory() {
+  try {
+    localStorage.setItem(QR_HISTORY_KEY, JSON.stringify(qrHistory));
+  } catch {
+    qrMessage.textContent = "QR decoded, but history could not be saved.";
+  }
+}
+
+function addQrHistory(content) {
+  qrHistory.unshift({
+    id: `${Date.now()}-${Math.random()}`,
+    date: new Date().toISOString(),
+    content,
+  });
+
+  qrHistory = qrHistory.slice(0, 50);
+
+  saveQrHistory();
+  renderQrHistory();
+}
+
+function renderQrHistory() {
+  qrHistoryList.replaceChildren();
+
+  qrHistoryEmpty.hidden = qrHistory.length > 0;
+  clearQrHistoryButton.disabled = qrHistory.length === 0;
+
+  qrHistory.forEach((entry) => {
+    const container = document.createElement("details");
+    container.className = "link-history-entry";
+
+    const summary = document.createElement("summary");
+    summary.textContent = new Date(entry.date).toLocaleString();
+
+    const content = document.createElement("p");
+    content.textContent = entry.content;
+
+    const actions = document.createElement("div");
+    actions.className = "link-history-actions";
+
+    const copyButton = document.createElement("button");
+    copyButton.type = "button";
+    copyButton.textContent = "Copy Content";
+
+    copyButton.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(entry.content);
+        qrMessage.textContent = "QR content copied.";
+      } catch {
+        qrMessage.textContent = "Unable to copy QR content.";
+      }
+    });
+
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.textContent = "Delete";
+
+    deleteButton.addEventListener("click", () => {
+      qrHistory = qrHistory.filter((item) => item.id !== entry.id);
+      saveQrHistory();
+      renderQrHistory();
+    });
+
+    actions.append(copyButton, deleteButton);
+    container.append(summary, content, actions);
+    qrHistoryList.appendChild(container);
+  });
+}
+
+clearQrHistoryButton.addEventListener("click", () => {
+  qrHistory = [];
+  saveQrHistory();
+  renderQrHistory();
+});
+
+renderQrHistory();

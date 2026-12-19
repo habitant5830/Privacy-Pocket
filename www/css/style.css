@@ -489,20 +489,25 @@ button:active {
   transform: scale(0.98);
 }
 
+/* Tool button layout */
+
 #generateButton,
-#copyButton,
 #hashButton,
+#encodeButton,
+#urlEncodeButton,
+#cleanLinkButton,
+#copyButton,
 #copyHashButton,
 #clearHashButton,
-#encodeButton,
 #decodeButton,
 #copyBase64Button,
 #clearBase64Button,
-#urlEncodeButton,
 #urlDecodeButton,
 #copyUrlButton,
-#clearUrlButton {
-  width: 100%;
+#clearUrlButton,
+#copyCleanedLinkButton,
+#clearLinkHistoryButton,
+.link-history-actions button {
   padding: 13px;
   margin: 6px 0;
   border: 1px solid var(--border);
@@ -510,6 +515,8 @@ button:active {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+    transform 0.15s ease;
 }
 
 /* Primary buttons */
@@ -517,10 +524,12 @@ button:active {
 #generateButton,
 #hashButton,
 #encodeButton,
-#urlEncodeButton {
-  border-color: #c9b8ef;
+#urlEncodeButton,
+#cleanLinkButton {
+  width: 100%;
+  border-color: var(--accent);
   background: var(--accent);
-  color: #242033;
+  color: var(--text);
 }
 
 /* Secondary buttons */
@@ -533,7 +542,10 @@ button:active {
 #clearBase64Button,
 #urlDecodeButton,
 #copyUrlButton,
-#clearUrlButton {
+#clearUrlButton,
+#copyCleanedLinkButton,
+#clearLinkHistoryButton,
+.link-history-actions button {
   background: var(--surface-hover);
   color: var(--text);
 }
@@ -541,8 +553,9 @@ button:active {
 #generateButton:hover,
 #hashButton:hover,
 #encodeButton:hover,
-#urlEncodeButton:hover {
-  background: #d5c2fa;
+#urlEncodeButton:hover,
+#cleanLinkButton:hover {
+  background: var(--accent-secondary);
 }
 
 #copyButton:hover,
@@ -554,10 +567,16 @@ button:active {
 #urlDecodeButton:hover,
 #copyUrlButton:hover,
 #clearUrlButton:hover,
-#togglePassword:hover,
-.back-button:hover,
-.about-button:hover {
-  background: #e9e4f2;
+#copyCleanedLinkButton:hover,
+#clearLinkHistoryButton:hover,
+.link-history-actions button:hover {
+  background: var(--accent);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
 }
 
 /* 12. Navigation */
@@ -795,6 +814,259 @@ textarea:focus-visible {
 }
 .swatch-champagne {
   background: linear-gradient(135deg, #f5f1e8 50%, #8065a8 50%);
+}
+
+/* Link Privacy Inspector */
+
+.link-history {
+  margin-top: 28px;
+}
+
+.link-history-entry {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.link-history-entry summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.link-history-entry p {
+  overflow-wrap: anywhere;
+}
+
+.link-history-entry ul {
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+}
+
+.link-history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.link-history-actions button {
+  flex: 1;
+  min-width: 100px;
+}
+
+#removedParameterList {
+  overflow-wrap: anywhere;
+}
+
+#linkInspectorMessage {
+  overflow-wrap: anywhere;
+}
+
+.link-history-actions button {
+  flex: 1 1 120px;
+  min-width: 0;
+  margin: 0;
+}
+
+.link-history-entry {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.link-history-entry summary:hover {
+  color: var(--accent-strong);
+}
+
+/* Link Inspector input and output spacing */
+
+#linkInspectorInput,
+#originalLinkOutput,
+#cleanedLinkOutput {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  margin: 8px 0 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#linkInspectorInput {
+  resize: vertical;
+  min-height: 100px;
+}
+
+#originalLinkOutput,
+#cleanedLinkOutput {
+  resize: vertical;
+}
+
+/* QR camera scanner */
+body.barcode-scanner-active {
+  background: transparent !important;
+}
+
+body.barcode-scanner-active > *:not(main) {
+  display: none !important;
+}
+
+body.barcode-scanner-active main {
+  background: transparent !important;
+}
+
+body.barcode-scanner-active main > *:not(#qrScannerOverlay) {
+  display: none !important;
+}
+
+#qrScannerOverlay[hidden] {
+  display: none !important;
+}
+
+body.barcode-scanner-active #qrScannerOverlay {
+  display: flex;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  padding: 24px;
+  background: transparent;
+}
+
+#qrScannerOverlay p {
+  color: white;
+  text-align: center;
+  text-shadow: 0 1px 4px #000;
+}
+
+/* QR Privacy Preview buttons */
+
+#scanQrButton,
+#pickQrImageButton {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#scanQrButton {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--text);
+}
+
+#scanQrButton:hover {
+  background: var(--accent-secondary);
+}
+
+#pickQrImageButton {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+#pickQrImageButton:hover {
+  background: var(--accent);
+}
+
+#copyQrContentButton,
+#stopQrScanButton {
+  padding: 13px;
+  margin: 10px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-hover);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#copyQrContentButton {
+  width: 100%;
+}
+
+#copyQrContentButton:hover {
+  background: var(--accent);
+}
+
+/* QR Scan History */
+
+.qr-history-panel {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+.qr-history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.qr-history-header h3 {
+  margin: 0;
+}
+
+#clearQrHistoryButton {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-hover);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#clearQrHistoryButton:hover {
+  background: var(--accent);
+}
+
+#qrHistoryEmpty {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+#qrHistoryList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* QR Privacy Preview status message */
+
+#qrMessage {
+  margin: 16px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+#qrMessage:empty {
+  display: none;
 }
 
 @media (max-width: 360px) {
