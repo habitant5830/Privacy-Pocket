@@ -1069,16 +1069,256 @@ body.barcode-scanner-active #qrScannerOverlay {
   display: none;
 }
 
-@media (max-width: 360px) {
-  .theme-grid {
-    grid-template-columns: 1fr;
-  }
+/* Link Inspector and QR Preview textareas */
+
+#linkInspectorInput,
+#originalLinkOutput,
+#cleanedLinkOutput,
+#qrContent {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px;
+  margin: 12px 0 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--background);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  resize: vertical;
+}
+
+#linkInspectorInput,
+#qrContent {
+  min-height: 110px;
+}
+
+#originalLinkOutput,
+#cleanedLinkOutput {
+  min-height: 100px;
+}
+
+#qrContent {
+  font-family: monospace;
+}
+
+/* Link Inspector cleaning report */
+
+#linkCleaningReport {
+  margin-top: 24px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+#linkCleaningReport h3 {
+  margin: 20px 0 12px;
+  font-size: 16px;
+}
+
+#linkCleaningReport h3:first-child {
+  margin-top: 0;
+}
+
+#linkCleaningReport p {
+  margin: 14px 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+#removedParameterCount {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font-size: 18px;
+}
+
+#removedParameterList {
+  padding-left: 22px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+/* Link Inspector history layout */
+
+.link-history {
+  margin-top: 28px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+.link-history > h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.link-history > p {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#linkHistoryList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#clearLinkHistoryButton {
+  width: 100%;
+  margin-top: 16px;
+}
+
+/* Privacy tools status messages */
+
+#linkInspectorMessage,
+#qrMessage {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 16px 0;
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#linkInspectorMessage:empty,
+#qrMessage:empty {
+  display: none;
+}
+
+/* QR decoded result layout */
+
+#qrResult {
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+#qrResult h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+#qrResult textarea {
+  margin: 0 0 18px;
+}
+
+#qrDomainSection,
+#qrTrackingSection {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+#qrDomainSection p {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+#qrDomain {
+  display: block;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+#qrTrackingList {
+  padding-left: 22px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+#qrResult #copyQrContentButton {
+  margin-top: 18px;
+}
+
+/* Dedicated tool screens */
+
+body.tool-open .app-header,
+body.tool-open .app-footer {
+  display: none;
+}
+
+body.tool-open main {
+  width: 100%;
+  max-width: 760px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 20px 20px 40px;
+}
+
+body.tool-open .password-panel {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.tool-open .password-panel h2 {
+  margin-bottom: 8px;
+  font-size: 23px;
+}
+
+/* Comfortable spacing on dedicated tool screens */
+
+body.tool-open main {
+  max-width: 620px;
+  padding: 24px 22px 40px;
+}
+
+body.tool-open .password-panel {
+  padding: 8px;
+}
+
+/* Dedicated tool window */
+
+body.tool-open .password-panel {
+  margin: 8px auto 20px;
+  padding: 24px 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 /* 16. Small screens */
 
+@media (max-width: 480px) {
+  body.tool-open main {
+    padding: 20px 18px 32px;
+  }
+  body.tool-open .password-panel {
+    padding: 20px 17px;
+  }
+}
+
 @media (max-width: 360px) {
   .tools {
+    grid-template-columns: 1fr;
+  }
+
+  .theme-grid {
     grid-template-columns: 1fr;
   }
 
