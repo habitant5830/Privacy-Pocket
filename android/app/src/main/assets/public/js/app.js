@@ -68,6 +68,22 @@ const linkInspectorPanel = document.getElementById("linkInspectorPanel");
 const qrPreviewTool = document.getElementById("qrPreviewTool");
 const qrPreviewPanel = document.getElementById("qrPreviewPanel");
 
+// App Inventory
+const appInventoryTool = document.getElementById("appInventoryTool");
+const appInventoryPanel = document.getElementById("appInventoryPanel");
+const scanAppsButton = document.getElementById("scanAppsButton");
+const appInventoryMessage = document.getElementById("appInventoryMessage");
+const appInventoryList = document.getElementById("appInventoryList");
+const appInventoryExport = document.getElementById("appInventoryExport");
+const exportAppsJsonButton = document.getElementById("exportAppsJsonButton");
+const exportAppsTxtButton = document.getElementById("exportAppsTxtButton");
+
+const includeSystemApps = document.getElementById("includeSystemApps");
+const appInventoryDetails = document.getElementById("appInventoryDetails");
+const appInventorySummary = document.getElementById("appInventorySummary");
+
+let installedApps = [];
+
 const scanQrButton = document.getElementById("scanQrButton");
 const pickQrImageButton = document.getElementById("pickQrImageButton");
 const qrMessage = document.getElementById("qrMessage");
@@ -183,6 +199,142 @@ async function loadPermissionOverview() {
     });
   }
 }
+
+// App Inventory
+function renderAppInventory() {
+  const includeSystem = includeSystemApps.checked;
+
+  const visibleApps = installedApps.filter(
+    (app) => includeSystem || !app.isSystemApp,
+  );
+
+  appInventoryList.replaceChildren();
+
+  visibleApps.forEach((app) => {
+    const entry = document.createElement("div");
+    entry.className = "app-inventory-entry";
+
+    if (app.icon) {
+      const icon = document.createElement("img");
+      icon.className = "app-inventory-icon";
+      icon.src = `data:image/png;base64,${app.icon}`;
+      icon.alt = "";
+      entry.appendChild(icon);
+    }
+
+    const details = document.createElement("div");
+    details.className = "app-inventory-app-info";
+
+    const name = document.createElement("strong");
+    name.textContent = app.appName;
+
+    const packageName = document.createElement("p");
+    packageName.textContent = app.packageName;
+
+    const version = document.createElement("p");
+    version.textContent = `Version: ${app.versionName}`;
+
+    const source = document.createElement("p");
+    source.textContent = `Source: ${app.installSource}`;
+
+    details.append(name, packageName, version, source);
+    entry.appendChild(details);
+    appInventoryList.appendChild(entry);
+  });
+
+  const userCount = installedApps.filter((app) => !app.isSystemApp).length;
+
+  const systemCount = installedApps.length - userCount;
+
+  appInventorySummary.textContent = includeSystem
+    ? `All apps (${visibleApps.length})`
+    : `User-installed apps (${userCount})`;
+
+  appInventoryMessage.textContent = includeSystem
+    ? `${userCount} user apps and ${systemCount} system apps.`
+    : `${userCount} user apps found. ${systemCount} system apps hidden.`;
+}
+
+async function loadInstalledApps() {
+  scanAppsButton.disabled = true;
+  appInventoryMessage.textContent = "Scanning installed applications...";
+  appInventoryList.replaceChildren();
+  appInventoryDetails.hidden = true;
+  appInventoryExport.hidden = true;
+
+  try {
+    const response = await AppPermission.getInstalledApps();
+    installedApps = response.apps || [];
+
+    installedApps.sort((a, b) => a.appName.localeCompare(b.appName));
+
+    if (installedApps.length === 0) {
+      appInventoryMessage.textContent = "No installed applications found.";
+      return;
+    }
+
+    includeSystemApps.checked = false;
+    renderAppInventory();
+
+    appInventoryDetails.hidden = false;
+    appInventoryExport.hidden = false;
+  } catch (error) {
+    appInventoryMessage.textContent =
+      "Unable to retrieve installed applications.";
+    console.error("App Inventory error:", error);
+  } finally {
+    scanAppsButton.disabled = false;
+  }
+}
+
+includeSystemApps.addEventListener("change", renderAppInventory);
+scanAppsButton.addEventListener("click", loadInstalledApps);
+
+scanAppsButton.addEventListener("click", loadInstalledApps);
+
+function saveAppInventory(content, fileName, mimeType) {
+  AppPermission.saveInventoryFile({
+    content,
+    fileName,
+    mimeType,
+  }).catch((error) => {
+    appInventoryMessage.textContent = "Unable to save the inventory file.";
+    console.error("Export error:", error);
+  });
+}
+
+exportAppsJsonButton.addEventListener("click", () => {
+  const appsToExport = installedApps.filter(
+    (app) => includeSystemApps.checked || !app.isSystemApp,
+  );
+  const content = JSON.stringify(appsToExport, null, 2);
+
+  saveAppInventory(
+    content,
+    "privacy-pocket-app-inventory.json",
+    "application/json",
+  );
+});
+
+exportAppsTxtButton.addEventListener("click", () => {
+  const appsToExport = installedApps.filter(
+    (app) => includeSystemApps.checked || !app.isSystemApp,
+  );
+
+  const content = appsToExport
+    .map((app) =>
+      [
+        app.appName,
+        `Package: ${app.packageName}`,
+        `Version: ${app.versionName}`,
+        `Source: ${app.installSource}`,
+        "",
+      ].join("\n"),
+    )
+    .join("\n");
+
+  saveAppInventory(content, "privacy-pocket-app-inventory.txt", "text/plain");
+});
 
 // Update displayed password length
 passwordLength.addEventListener("input", () => {
@@ -988,6 +1140,7 @@ const toolPanels = [
   urlPanel,
   linkInspectorPanel,
   qrPreviewPanel,
+  appInventoryPanel,
   privacyOverviewPanel,
   aboutPanel,
   appearancePanel,
@@ -1058,6 +1211,10 @@ linkInspectorTool.addEventListener("click", () => {
 
 qrPreviewTool.addEventListener("click", () => {
   openTool(qrPreviewPanel);
+});
+
+appInventoryTool.addEventListener("click", () => {
+  openTool(appInventoryPanel);
 });
 
 privacyOverviewTool.addEventListener("click", async () => {

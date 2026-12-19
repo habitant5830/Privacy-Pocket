@@ -503,6 +503,9 @@ button:active {
 #copyBase64Button,
 #clearBase64Button,
 #urlDecodeButton,
+#scanAppsButton,
+#exportAppsJsonButton,
+#exportAppsTxtButton,
 #copyUrlButton,
 #clearUrlButton,
 #copyCleanedLinkButton,
@@ -525,6 +528,7 @@ button:active {
 #hashButton,
 #encodeButton,
 #urlEncodeButton,
+#scanAppsButton,
 #cleanLinkButton {
   width: 100%;
   border-color: var(--accent);
@@ -541,6 +545,8 @@ button:active {
 #copyBase64Button,
 #clearBase64Button,
 #urlDecodeButton,
+#exportAppsJsonButton,
+#exportAppsTxtButton,
 #copyUrlButton,
 #clearUrlButton,
 #copyCleanedLinkButton,
@@ -550,13 +556,18 @@ button:active {
   color: var(--text);
 }
 
+/* Primary button hover */
+
 #generateButton:hover,
 #hashButton:hover,
 #encodeButton:hover,
 #urlEncodeButton:hover,
+#scanAppsButton:hover,
 #cleanLinkButton:hover {
   background: var(--accent-secondary);
 }
+
+/* Secondary button hover */
 
 #copyButton:hover,
 #copyHashButton:hover,
@@ -565,6 +576,8 @@ button:active {
 #copyBase64Button:hover,
 #clearBase64Button:hover,
 #urlDecodeButton:hover,
+#exportAppsJsonButton:hover,
+#exportAppsTxtButton:hover,
 #copyUrlButton:hover,
 #clearUrlButton:hover,
 #copyCleanedLinkButton:hover,
@@ -1526,6 +1539,112 @@ body.tool-open .password-panel {
 .permission-guide-item summary > span:last-child {
   order: 1;
   margin-left: auto;
+}
+
+/* App Inventory */
+
+.app-inventory-filter {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 !important;
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--background);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.app-inventory-filter input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent-strong);
+}
+
+.app-inventory-details {
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  background: var(--background);
+}
+
+.app-inventory-details summary {
+  padding: 15px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style-position: inside;
+}
+
+.app-inventory-details[open] summary {
+  border-bottom: 1px solid var(--border);
+}
+
+#appInventoryList {
+  max-height: 480px;
+  overflow-y: auto;
+  padding: 0 14px;
+}
+
+.app-inventory-entry {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.app-inventory-entry:last-child {
+  border-bottom: none;
+}
+
+.app-inventory-icon {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.app-inventory-app-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.app-inventory-app-info strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--text);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.app-inventory-app-info p {
+  margin: 3px 0;
+  color: var(--muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+#appInventoryExport {
+  margin-top: 22px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--background);
+}
+
+#appInventoryExport h3 {
+  margin-bottom: 12px;
+  color: var(--text);
+  font-size: 15px;
+}
+
+#appInventoryExport button {
+  margin: 5px 5px 5px 0;
 }
 
 /* 16. Small screens */

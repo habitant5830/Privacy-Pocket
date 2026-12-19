@@ -138,6 +138,13 @@
           <p>Scan QR codes and inspect their contents privately.</p>
           <span class="tool-arrow">Explore →</span>
         </button>
+
+        <button class="tool-card" id="appInventoryTool" type="button">
+          <span class="tool-icon">📦</span>
+          <h3>App Inventory</h3>
+          <p>Create and export an offline list of installed apps.</p>
+          <span class="tool-arrow">Explore →</span>
+        </button>
       </section>
 
       <!-- Password Generator -->
@@ -405,6 +412,40 @@
           </div>
 
           <button id="copyQrContentButton" type="button">Copy Content</button>
+        </div>
+      </section>
+
+      <!-- App Inventory -->
+      <section class="password-panel" id="appInventoryPanel" hidden>
+        <button class="back-button" type="button">← Back to tools</button>
+
+        <h2>App Inventory</h2>
+        <p>
+          Create an offline record of the applications installed on your device.
+        </p>
+
+        <button id="scanAppsButton" type="button">Scan Installed Apps</button>
+
+        <p id="appInventoryMessage" role="status" aria-live="polite">
+          Scan your device to create an app inventory.
+        </p>
+
+        <label class="app-inventory-filter">
+          <input type="checkbox" id="includeSystemApps" />
+          Include system apps
+        </label>
+
+        <details id="appInventoryDetails" class="app-inventory-details" hidden>
+          <summary id="appInventorySummary">Installed apps</summary>
+          <div id="appInventoryList"></div>
+        </details>
+
+        <div id="appInventoryExport" hidden>
+          <h3>Export Inventory</h3>
+          <button id="exportAppsJsonButton" type="button">
+            Export as JSON
+          </button>
+          <button id="exportAppsTxtButton" type="button">Export as TXT</button>
         </div>
       </section>
 
