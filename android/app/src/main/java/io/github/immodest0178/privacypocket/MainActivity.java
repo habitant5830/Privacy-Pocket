@@ -47,13 +47,7 @@ public class MainActivity extends BridgeActivity {
             public void handleOnBackPressed() {
 
                 getBridge().getWebView().evaluateJavascript(
-                        "(function() {" +
-                        "if (document.body.classList.contains('tool-open')) {" +
-                        "goHome();" +
-                        "return true;" +
-                        "}" +
-                        "return false;" +
-                        "})()",
+                        "window.handleAndroidBack ? window.handleAndroidBack() : false",
                         result -> {
                             if (!"true".equals(result)) {
                                 setEnabled(false);

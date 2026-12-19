@@ -1,8 +1,3 @@
-/* =========================================
-   PRIVACY POCKET — LIGHT THEME
-   Created by Thal'
-   ========================================= */
-
 /* 1. Global foundation and themes */
 
 * {
@@ -481,15 +476,59 @@ textarea::placeholder {
 
 /* 7. Shared buttons */
 
+/* Universal button foundation */
+
 button {
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-hover);
+  color: var(--text);
   font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease,
-    transform 0.15s ease;
+    transform 0.15s ease, opacity 0.2s ease;
+}
+
+button:hover {
+  background: var(--accent);
 }
 
 button:active {
   transform: scale(0.98);
 }
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Button variations */
+
+.button-primary {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+  color: #ffffff;
+}
+
+.button-primary:hover {
+  opacity: 0.88;
+}
+
+.button-danger {
+  border-color: #c75b5b;
+  background: #c75b5b;
+  color: #ffffff;
+}
+
+.button-danger:hover {
+  opacity: 0.88;
+}
+
+/* Shared button spacing */
 
 #generateButton,
 #hashButton,
@@ -513,13 +552,7 @@ button:active {
 #copyCleanedLinkButton,
 #clearLinkHistoryButton,
 .link-history-actions button {
-  padding: 13px;
   margin: 6px 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 #generateButton,
@@ -531,70 +564,6 @@ button:active {
 #grantUsageAccessButton,
 #refreshUsageButton {
   width: 100%;
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--text);
-}
-
-#copyButton,
-#copyHashButton,
-#clearHashButton,
-#decodeButton,
-#copyBase64Button,
-#clearBase64Button,
-#urlDecodeButton,
-#exportAppsJsonButton,
-#exportAppsTxtButton,
-#copyUrlButton,
-#clearUrlButton,
-#copyCleanedLinkButton,
-#clearLinkHistoryButton,
-.link-history-actions button,
-#pickQrImageButton,
-#copyQrContentButton,
-#stopQrScanButton,
-#clearQrHistoryButton {
-  border: 1px solid var(--border);
-  background: var(--surface-hover);
-  color: var(--text);
-}
-
-#generateButton:hover,
-#hashButton:hover,
-#encodeButton:hover,
-#urlEncodeButton:hover,
-#cleanLinkButton:hover,
-#scanAppsButton:hover,
-#grantUsageAccessButton:hover,
-#refreshUsageButton:hover {
-  background: var(--accent-secondary);
-}
-
-#copyButton:hover,
-#copyHashButton:hover,
-#clearHashButton:hover,
-#decodeButton:hover,
-#copyBase64Button:hover,
-#clearBase64Button:hover,
-#urlDecodeButton:hover,
-#exportAppsJsonButton:hover,
-#exportAppsTxtButton:hover,
-#copyUrlButton:hover,
-#clearUrlButton:hover,
-#copyCleanedLinkButton:hover,
-#clearLinkHistoryButton:hover,
-.link-history-actions button:hover,
-#pickQrImageButton:hover,
-#copyQrContentButton:hover,
-#stopQrScanButton:hover,
-#clearQrHistoryButton:hover {
-  background: var(--accent);
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
 }
 
 /* Usage period selector buttons */
@@ -611,14 +580,6 @@ button:disabled {
 #usageWeekButton {
   width: 100%;
   min-height: 46px;
-  padding: 12px 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface-hover);
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 #usageTodayButton:hover,
@@ -636,10 +597,56 @@ button:disabled {
 #grantUsageAccessButton,
 #refreshUsageButton {
   min-height: 46px;
-  padding: 13px 16px;
   margin-top: 10px;
+}
+
+/* App Usage Insights — permission screen */
+
+#usagePermissionCard {
+  margin: 24px 0;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+}
+
+#usagePermissionCard h3 {
+  margin: 0 0 12px;
+  color: var(--text);
+  font-size: 18px;
+}
+
+#usagePermissionCard > p {
+  margin: 0 0 16px;
+  color: var(--muted);
   font-size: 14px;
-  font-weight: 600;
+  line-height: 1.6;
+}
+
+#grantUsageAccessButton,
+#refreshUsageButton {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-control);
+}
+
+#usagePermissionMessage {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#usagePermissionMessage:empty {
+  display: none;
+}
+
+#usageDashboard {
+  width: 100%;
+}
+
+#usageDashboard > .usage-period-controls {
+  margin-top: 22px;
 }
 
 /* 8. Navigation and dedicated tool screens */
@@ -647,12 +654,6 @@ button:disabled {
 .back-button,
 .about-button {
   padding: 9px 15px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 13px;
-  cursor: pointer;
 }
 
 .back-button {
@@ -745,15 +746,8 @@ body.tool-open .password-panel h2 {
 #check-updates-btn {
   width: 100%;
   margin-top: 12px;
-  padding: 13px;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-control);
   background: var(--accent);
-  color: var(--text);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
+  border-color: var(--accent);
 }
 
 #check-updates-btn:hover {
@@ -1101,7 +1095,8 @@ body.tool-open .password-panel h2 {
 
 .usage-summary-card,
 .usage-chart-card,
-.usage-apps-card {
+.usage-apps-card,
+.usage-timer-card {
   padding: 18px;
   margin: 16px 0;
   border: 1px solid var(--border);
@@ -1122,9 +1117,95 @@ body.tool-open .password-panel h2 {
 }
 
 .usage-chart-card h3,
-.usage-apps-card h3 {
+.usage-apps-card h3,
+.usage-timer-card h3 {
   margin-bottom: 18px;
   font-size: 16px;
+}
+
+.usage-timer-card > p {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.usage-timer-form {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.usage-timer-form label {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.usage-timer-form select,
+.usage-timer-form input {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+#addUsageTimerButton,
+.usage-apps-toggle {
+  width: 100%;
+  min-height: 46px;
+}
+
+#addUsageTimerButton {
+  margin-top: 8px;
+}
+
+#addUsageTimerButton:hover,
+.usage-apps-toggle:hover {
+  opacity: 0.85;
+}
+
+#usageTimerMessage {
+  margin: 10px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.usage-timer-entry {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.usage-timer-entry:last-child {
+  border-bottom: 0;
+}
+
+.usage-timer-entry h4 {
+  margin-bottom: 8px;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.usage-timer-entry p {
+  margin: 7px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.usage-timer-entry progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--accent-strong);
+}
+
+.usage-timer-entry button {
+  margin-top: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
 }
 
 #usageChart {
@@ -1445,35 +1526,29 @@ body.barcode-scanner-active #qrScannerOverlay {
   cursor: pointer;
 }
 
+#scanQrButton,
+#pickQrImageButton {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+}
+
 #scanQrButton {
-  border-color: var(--accent);
   background: var(--accent);
-  color: var(--text);
+  border-color: var(--accent);
 }
 
 #scanQrButton:hover {
   background: var(--accent-secondary);
 }
 
-#copyQrContentButton,
 #stopQrScanButton {
-  padding: 13px;
   margin: 10px 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface-hover);
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 #copyQrContentButton {
   width: 100%;
-}
-
-#copyQrContentButton:hover {
-  background: var(--accent);
+  margin: 10px 0;
 }
 
 .qr-history-panel {

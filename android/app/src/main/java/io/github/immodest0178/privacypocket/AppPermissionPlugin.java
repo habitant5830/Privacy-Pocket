@@ -191,26 +191,41 @@ public class AppPermissionPlugin extends Plugin {
     ) {
         if (call == null) return;
 
-        if (result.getResultCode() != android.app.Activity.RESULT_OK) {
+        if (result == null ||
+            result.getResultCode() != android.app.Activity.RESULT_OK) {
             call.reject("File saving cancelled");
             return;
         }
 
-        Uri uri = result.getData().getData();
+        Intent data = result.getData();
+
+        if (data == null || data.getData() == null) {
+            call.reject("No destination file selected");
+            return;
+        }
+
+        Uri uri = data.getData();
 
         try {
             String content = call.getString("content");
 
-            OutputStream output = getContext()
-                .getContentResolver()
-                .openOutputStream(uri);
-
-            if (output == null) {
-                throw new Exception("Unable to open destination file");
+            if (content == null) {
+                call.reject("No export content provided");
+                return;
             }
 
-            output.write(content.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            output.close();
+            try (OutputStream output = getContext()
+                .getContentResolver()
+                .openOutputStream(uri)) {
+
+                if (output == null) {
+                    throw new Exception("Unable to open destination file");
+                }
+
+                output.write(
+                    content.getBytes(java.nio.charset.StandardCharsets.UTF_8)
+                );
+            }
 
             JSObject response = new JSObject();
             response.put("saved", true);

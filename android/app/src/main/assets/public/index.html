@@ -502,6 +502,39 @@
             <div id="usageChartLegend"></div>
           </div>
 
+          <div class="usage-timer-card">
+            <h3>App Usage Timer</h3>
+            <p>Set daily usage limits for individual apps.</p>
+
+            <div class="usage-timer-form">
+              <label for="usageTimerApp">Select app</label>
+              <select id="usageTimerApp">
+                <option value="">Choose an app</option>
+              </select>
+
+              <label for="usageTimerLimit">Daily limit (minutes)</label>
+              <input
+                id="usageTimerLimit"
+                type="number"
+                min="1"
+                max="1440"
+                value="60"
+              />
+
+              <button
+                id="addUsageTimerButton"
+                class="button-primary"
+                type="button"
+              >
+                Set Daily Limit
+              </button>
+            </div>
+
+            <div id="usageTimerMessage" role="status" aria-live="polite"></div>
+
+            <div id="usageTimerList"></div>
+          </div>
+
           <div class="usage-apps-card">
             <h3>Most-used apps</h3>
             <div id="usageAppsList"></div>

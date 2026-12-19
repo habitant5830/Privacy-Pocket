@@ -110,7 +110,19 @@ const usageAppsList = document.getElementById("usageAppsList");
 const usageDataMessage = document.getElementById("usageDataMessage");
 const refreshUsageButton = document.getElementById("refreshUsageButton");
 
+const usageTimerApp = document.getElementById("usageTimerApp");
+const usageTimerLimit = document.getElementById("usageTimerLimit");
+const addUsageTimerButton = document.getElementById("addUsageTimerButton");
+const usageTimerMessage = document.getElementById("usageTimerMessage");
+const usageTimerList = document.getElementById("usageTimerList");
+
+let usageTimers = JSON.parse(
+  localStorage.getItem("privacy-pocket-usage-timers") || "{}",
+);
+
 let currentUsageDays = 1;
+
+let currentDailyUsageApps = [];
 
 const scanQrButton = document.getElementById("scanQrButton");
 const pickQrImageButton = document.getElementById("pickQrImageButton");
@@ -151,7 +163,10 @@ async function checkUsageAccess() {
     usageDashboard.hidden = !response.granted;
 
     if (response.granted) {
+      usagePermissionMessage.textContent = "";
       await loadAppUsageStats(currentUsageDays);
+    } else {
+      usagePermissionMessage.textContent = "Usage Access is not enabled yet.";
     }
   } catch (error) {
     usagePermissionCard.hidden = false;
@@ -184,6 +199,11 @@ async function loadAppUsageStats(days) {
       .sort((a, b) => b.usageTimeMs - a.usageTimeMs);
 
     const total = response.totalUsageMs || 0;
+
+    if (days === 1) {
+      currentDailyUsageApps = apps;
+      renderUsageTimers();
+    }
 
     totalUsageTime.textContent = formatUsageDuration(total);
     usageChartTotal.textContent = formatUsageDuration(total);
@@ -277,6 +297,8 @@ function renderUsageChart(apps, total) {
   });
 }
 
+let showAllUsageApps = false;
+
 function renderUsageAppList(apps, total) {
   usageAppsList.replaceChildren();
 
@@ -287,7 +309,9 @@ function renderUsageAppList(apps, total) {
     return;
   }
 
-  apps.forEach((app, index) => {
+  const visibleApps = showAllUsageApps ? apps : apps.slice(0, 6);
+
+  visibleApps.forEach((app, index) => {
     const percentage = total > 0 ? (app.usageTimeMs / total) * 100 : 0;
 
     const entry = document.createElement("div");
@@ -320,7 +344,148 @@ function renderUsageAppList(apps, total) {
     entry.append(details, progress, percentageLabel);
     usageAppsList.appendChild(entry);
   });
+
+  if (apps.length > 6) {
+    const toggleButton = document.createElement("button");
+    toggleButton.type = "button";
+    toggleButton.className = "usage-apps-toggle";
+    toggleButton.textContent = showAllUsageApps ? "Show less" : "Show all apps";
+
+    toggleButton.addEventListener("click", () => {
+      showAllUsageApps = !showAllUsageApps;
+      renderUsageAppList(apps, total);
+    });
+
+    usageAppsList.appendChild(toggleButton);
+  }
 }
+
+function renderUsageTimers() {
+  usageTimerList.replaceChildren();
+
+  const timerEntries = Object.entries(usageTimers);
+
+  if (timerEntries.length === 0) {
+    usageTimerList.textContent = "No daily limits configured yet.";
+    return;
+  }
+
+  timerEntries.forEach(([packageName, timer]) => {
+    const appUsage = currentDailyUsageApps.find(
+      (app) => app.packageName === packageName,
+    );
+
+    const usedMs = appUsage ? appUsage.usageTimeMs : 0;
+    const limitMs = timer.limitMinutes * 60000;
+    const remainingMs = Math.max(0, limitMs - usedMs);
+    const percentage = Math.min(100, (usedMs / limitMs) * 100);
+
+    const entry = document.createElement("div");
+    entry.className = "usage-timer-entry";
+
+    const heading = document.createElement("h4");
+    heading.textContent = timer.appName;
+
+    const details = document.createElement("p");
+    details.textContent =
+      `${formatUsageDuration(usedMs)} used · ` +
+      `${formatUsageDuration(remainingMs)} remaining`;
+
+    const progress = document.createElement("progress");
+    progress.max = 100;
+    progress.value = percentage;
+    progress.setAttribute("aria-label", `${timer.appName} daily limit usage`);
+
+    const limit = document.createElement("p");
+    limit.textContent = `Daily limit: ${timer.limitMinutes} minutes`;
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "button-danger";
+    removeButton.textContent = "Remove limit";
+
+    removeButton.addEventListener("click", () => {
+      delete usageTimers[packageName];
+      localStorage.setItem(
+        "privacy-pocket-usage-timers",
+        JSON.stringify(usageTimers),
+      );
+      renderUsageTimers();
+    });
+
+    if (usedMs >= limitMs) {
+      details.textContent += " · Limit reached";
+    }
+
+    entry.append(heading, details, progress, limit, removeButton);
+    usageTimerList.appendChild(entry);
+  });
+}
+
+async function loadUsageTimerApps() {
+  try {
+    const response = await AppPermission.getInstalledApps();
+    const apps = (response.apps || []).sort((a, b) =>
+      a.appName.localeCompare(b.appName),
+    );
+
+    usageTimerApp.replaceChildren();
+
+    const placeholder = document.createElement("option");
+    placeholder.value = "";
+    placeholder.textContent = "Choose an app";
+    usageTimerApp.appendChild(placeholder);
+
+    apps.forEach((app) => {
+      const option = document.createElement("option");
+      option.value = app.packageName;
+      option.textContent = app.appName;
+      usageTimerApp.appendChild(option);
+    });
+  } catch (error) {
+    usageTimerMessage.textContent = "Unable to load installed apps.";
+    console.error("Usage Timer app loading error:", error);
+  }
+}
+
+addUsageTimerButton.addEventListener("click", async () => {
+  const packageName = usageTimerApp.value;
+  const limitMinutes = Number(usageTimerLimit.value);
+
+  if (!packageName) {
+    usageTimerMessage.textContent = "Please select an app.";
+    return;
+  }
+
+  if (
+    !Number.isInteger(limitMinutes) ||
+    limitMinutes < 1 ||
+    limitMinutes > 1440
+  ) {
+    usageTimerMessage.textContent =
+      "Enter a daily limit between 1 and 1440 minutes.";
+    return;
+  }
+
+  const selectedApp = usageTimerApp.selectedOptions[0];
+
+  usageTimers[packageName] = {
+    appName: selectedApp.textContent,
+    limitMinutes,
+  };
+
+  localStorage.setItem(
+    "privacy-pocket-usage-timers",
+    JSON.stringify(usageTimers),
+  );
+
+  usageTimerMessage.textContent = "Daily limit saved.";
+  renderUsageTimers();
+
+  if (currentUsageDays === 1) {
+    await loadAppUsageStats(1);
+  }
+});
 
 grantUsageAccessButton.addEventListener("click", async () => {
   try {
@@ -1464,6 +1629,7 @@ appInventoryTool.addEventListener("click", () => {
 
 appUsageTool.addEventListener("click", async () => {
   openTool(appUsagePanel);
+  await loadUsageTimerApps();
   await checkUsageAccess();
 });
 
@@ -1561,6 +1727,22 @@ async function stopQrScanner() {
   document.body.classList.remove("barcode-scanner-active");
   qrScannerOverlay.hidden = true;
 }
+
+window.handleAndroidBack = function () {
+  if (document.body.classList.contains("barcode-scanner-active")) {
+    stopQrScanner().catch((error) => {
+      console.error("Unable to close QR scanner:", error);
+    });
+    return true;
+  }
+
+  if (document.body.classList.contains("tool-open")) {
+    goHome();
+    return true;
+  }
+
+  return false;
+};
 
 scanQrButton.addEventListener("click", async () => {
   resetQrResult();
