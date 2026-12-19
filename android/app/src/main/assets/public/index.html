@@ -145,6 +145,13 @@
           <p>Create and export an offline list of installed apps.</p>
           <span class="tool-arrow">Explore →</span>
         </button>
+
+        <button class="tool-card" id="appUsageTool" type="button">
+          <span class="tool-icon">📊</span>
+          <h3>App Usage Insights</h3>
+          <p>Understand your screen time and app usage patterns.</p>
+          <span class="tool-arrow">Explore →</span>
+        </button>
       </section>
 
       <!-- Password Generator -->
@@ -446,6 +453,64 @@
             Export as JSON
           </button>
           <button id="exportAppsTxtButton" type="button">Export as TXT</button>
+        </div>
+      </section>
+
+      <!-- App Usage Insights -->
+      <section class="password-panel" id="appUsagePanel" hidden>
+        <button class="back-button" type="button">← Back to tools</button>
+
+        <h2>App Usage Insights</h2>
+        <p>Understand how you spend time across your apps.</p>
+
+        <div id="usagePermissionCard">
+          <h3>Usage Access Required</h3>
+          <p>
+            Allow Privacy Pocket to access Android usage statistics. Your usage
+            data stays on your device.
+          </p>
+          <button id="grantUsageAccessButton" type="button">
+            Open Usage Access Settings
+          </button>
+          <p id="usagePermissionMessage" role="status" aria-live="polite"></p>
+        </div>
+
+        <div id="usageDashboard" hidden>
+          <div class="usage-period-controls">
+            <button id="usageTodayButton" type="button" aria-pressed="true">
+              Today
+            </button>
+            <button id="usageWeekButton" type="button" aria-pressed="false">
+              Last 7 days
+            </button>
+          </div>
+
+          <div class="usage-summary-card">
+            <p>Total screen time</p>
+            <h3 id="totalUsageTime">—</h3>
+            <p id="usagePeriodLabel">Today</p>
+          </div>
+
+          <div class="usage-chart-card">
+            <h3>Usage distribution</h3>
+            <div id="usageChart" role="img" aria-label="App usage distribution">
+              <div id="usageChartCenter">
+                <strong id="usageChartTotal">—</strong>
+                <span>Total usage</span>
+              </div>
+            </div>
+            <div id="usageChartLegend"></div>
+          </div>
+
+          <div class="usage-apps-card">
+            <h3>Most-used apps</h3>
+            <div id="usageAppsList"></div>
+          </div>
+
+          <p id="usageDataMessage" role="status" aria-live="polite"></p>
+          <button id="refreshUsageButton" type="button">
+            Refresh Usage Data
+          </button>
         </div>
       </section>
 

@@ -84,6 +84,34 @@ const appInventorySummary = document.getElementById("appInventorySummary");
 
 let installedApps = [];
 
+// App Usage Insights
+const appUsageTool = document.getElementById("appUsageTool");
+const appUsagePanel = document.getElementById("appUsagePanel");
+
+const usagePermissionCard = document.getElementById("usagePermissionCard");
+const grantUsageAccessButton = document.getElementById(
+  "grantUsageAccessButton",
+);
+const usagePermissionMessage = document.getElementById(
+  "usagePermissionMessage",
+);
+
+const usageDashboard = document.getElementById("usageDashboard");
+const usageTodayButton = document.getElementById("usageTodayButton");
+const usageWeekButton = document.getElementById("usageWeekButton");
+
+const totalUsageTime = document.getElementById("totalUsageTime");
+const usagePeriodLabel = document.getElementById("usagePeriodLabel");
+const usageChart = document.getElementById("usageChart");
+const usageChartTotal = document.getElementById("usageChartTotal");
+const usageChartLegend = document.getElementById("usageChartLegend");
+const usageAppsList = document.getElementById("usageAppsList");
+
+const usageDataMessage = document.getElementById("usageDataMessage");
+const refreshUsageButton = document.getElementById("refreshUsageButton");
+
+let currentUsageDays = 1;
+
 const scanQrButton = document.getElementById("scanQrButton");
 const pickQrImageButton = document.getElementById("pickQrImageButton");
 const qrMessage = document.getElementById("qrMessage");
@@ -111,6 +139,222 @@ const aboutTool = document.getElementById("aboutTool");
 // Privacy Overview
 const privacyOverviewTool = document.getElementById("privacyOverviewTool");
 const privacyOverviewPanel = document.getElementById("privacyOverviewPanel");
+
+// App Usage Insights
+async function checkUsageAccess() {
+  usagePermissionMessage.textContent = "Checking Usage Access...";
+
+  try {
+    const response = await AppPermission.getUsageAccessStatus();
+
+    usagePermissionCard.hidden = response.granted;
+    usageDashboard.hidden = !response.granted;
+
+    if (response.granted) {
+      await loadAppUsageStats(currentUsageDays);
+    }
+  } catch (error) {
+    usagePermissionCard.hidden = false;
+    usageDashboard.hidden = true;
+    usagePermissionMessage.textContent =
+      "Unable to check Usage Access. Please try again.";
+    console.error("Usage Access check failed:", error);
+  }
+}
+
+function formatUsageDuration(milliseconds) {
+  const totalMinutes = Math.floor(milliseconds / 60000);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  if (hours === 0) return `${minutes} min`;
+  if (minutes === 0) return `${hours} hr`;
+  return `${hours} hr ${minutes} min`;
+}
+
+async function loadAppUsageStats(days) {
+  usageDataMessage.textContent = "Loading usage statistics...";
+  refreshUsageButton.disabled = true;
+
+  try {
+    const response = await AppPermission.getAppUsageStats({ days });
+
+    const apps = (response.apps || [])
+      .filter((app) => app.usageTimeMs > 0)
+      .sort((a, b) => b.usageTimeMs - a.usageTimeMs);
+
+    const total = response.totalUsageMs || 0;
+
+    totalUsageTime.textContent = formatUsageDuration(total);
+    usageChartTotal.textContent = formatUsageDuration(total);
+    usagePeriodLabel.textContent = days === 1 ? "Today" : "Last 7 days";
+
+    renderUsageChart(apps, total);
+    renderUsageAppList(apps, total);
+
+    usageDataMessage.textContent = apps.length
+      ? `${apps.length} apps recorded during this period.`
+      : "No app usage data is available for this period.";
+  } catch (error) {
+    usageDataMessage.textContent = "Unable to load app usage statistics.";
+    console.error("App Usage Insights error:", error);
+  } finally {
+    refreshUsageButton.disabled = false;
+  }
+}
+
+function renderUsageChart(apps, total) {
+  const colors = [
+    "#8065a8",
+    "#d58b62",
+    "#6d9c91",
+    "#c5a64e",
+    "#7896bd",
+    "#bd788c",
+  ];
+
+  usageChartLegend.replaceChildren();
+
+  if (total <= 0 || apps.length === 0) {
+    usageChart.style.background = "var(--surface-hover)";
+    return;
+  }
+
+  const topApps = apps.slice(0, 5);
+  const remainingApps = apps.slice(5);
+
+  const chartItems = topApps.map((app, index) => ({
+    name: app.appName,
+    usageTimeMs: app.usageTimeMs,
+    color: colors[index],
+  }));
+
+  const otherUsage = remainingApps.reduce(
+    (sum, app) => sum + app.usageTimeMs,
+    0,
+  );
+
+  if (otherUsage > 0) {
+    chartItems.push({
+      name: "Other",
+      usageTimeMs: otherUsage,
+      color: colors[5],
+    });
+  }
+
+  let currentAngle = 0;
+
+  const gradients = chartItems.map((item) => {
+    const percentage = (item.usageTimeMs / total) * 100;
+    const start = currentAngle;
+    currentAngle += percentage * 3.6;
+
+    return `${item.color} ${start}deg ${currentAngle}deg`;
+  });
+
+  usageChart.style.background = `conic-gradient(${gradients.join(", ")})`;
+
+  chartItems.forEach((item) => {
+    const percentage = (item.usageTimeMs / total) * 100;
+
+    const legendItem = document.createElement("div");
+    legendItem.className = "usage-chart-legend-item";
+
+    const dot = document.createElement("span");
+    dot.className = "usage-chart-dot";
+    dot.style.backgroundColor = item.color;
+
+    const name = document.createElement("span");
+    name.className = "usage-chart-name";
+    name.textContent = item.name;
+
+    const value = document.createElement("span");
+    value.className = "usage-chart-value";
+    value.textContent = `${percentage.toFixed(1)}%`;
+
+    legendItem.append(dot, name, value);
+    usageChartLegend.appendChild(legendItem);
+  });
+}
+
+function renderUsageAppList(apps, total) {
+  usageAppsList.replaceChildren();
+
+  if (apps.length === 0) {
+    const message = document.createElement("p");
+    message.textContent = "No usage records found.";
+    usageAppsList.appendChild(message);
+    return;
+  }
+
+  apps.forEach((app, index) => {
+    const percentage = total > 0 ? (app.usageTimeMs / total) * 100 : 0;
+
+    const entry = document.createElement("div");
+    entry.className = "usage-app-entry";
+
+    const details = document.createElement("div");
+    details.className = "usage-app-details";
+
+    const name = document.createElement("strong");
+    name.textContent = `${index + 1}. ${app.appName}`;
+
+    const duration = document.createElement("span");
+    duration.textContent = formatUsageDuration(app.usageTimeMs);
+
+    details.append(name, duration);
+
+    const progress = document.createElement("div");
+    progress.className = "usage-app-progress";
+
+    const bar = document.createElement("div");
+    bar.className = "usage-app-progress-fill";
+    bar.style.width = `${percentage}%`;
+
+    progress.appendChild(bar);
+
+    const percentageLabel = document.createElement("p");
+    percentageLabel.className = "usage-app-percentage";
+    percentageLabel.textContent = `${percentage.toFixed(1)}% of total usage`;
+
+    entry.append(details, progress, percentageLabel);
+    usageAppsList.appendChild(entry);
+  });
+}
+
+grantUsageAccessButton.addEventListener("click", async () => {
+  try {
+    await AppPermission.openUsageAccessSettings();
+  } catch (error) {
+    usagePermissionMessage.textContent =
+      "Unable to open Android Usage Access settings.";
+    console.error(error);
+  }
+});
+
+usageTodayButton.addEventListener("click", async () => {
+  currentUsageDays = 1;
+  usageTodayButton.setAttribute("aria-pressed", "true");
+  usageWeekButton.setAttribute("aria-pressed", "false");
+  await loadAppUsageStats(1);
+});
+
+usageWeekButton.addEventListener("click", async () => {
+  currentUsageDays = 7;
+  usageTodayButton.setAttribute("aria-pressed", "false");
+  usageWeekButton.setAttribute("aria-pressed", "true");
+  await loadAppUsageStats(7);
+});
+
+refreshUsageButton.addEventListener("click", async () => {
+  await loadAppUsageStats(currentUsageDays);
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && !appUsagePanel.hidden) {
+    checkUsageAccess();
+  }
+});
 
 // Load installed apps requesting sensitive permissions
 async function loadPermissionOverview() {
@@ -1141,6 +1385,7 @@ const toolPanels = [
   linkInspectorPanel,
   qrPreviewPanel,
   appInventoryPanel,
+  appUsagePanel,
   privacyOverviewPanel,
   aboutPanel,
   appearancePanel,
@@ -1215,6 +1460,11 @@ qrPreviewTool.addEventListener("click", () => {
 
 appInventoryTool.addEventListener("click", () => {
   openTool(appInventoryPanel);
+});
+
+appUsageTool.addEventListener("click", async () => {
+  openTool(appUsagePanel);
+  await checkUsageAccess();
 });
 
 privacyOverviewTool.addEventListener("click", async () => {

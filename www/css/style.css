@@ -3,7 +3,7 @@
    Created by Thal'
    ========================================= */
 
-/* 1. Global foundation */
+/* 1. Global foundation and themes */
 
 * {
   box-sizing: border-box;
@@ -18,15 +18,12 @@
   --background: #f4f0fa;
   --surface: #ffffff;
   --surface-hover: #eae3f5;
-
   --text: #292334;
   --muted: #6f687a;
-
   --accent: #dcd0f1;
   --accent-strong: #59477f;
   --accent-secondary: #dccba5;
   --gold-text: #80652f;
-
   --border: #e5dded;
   --shadow: 0 6px 22px rgba(41, 35, 52, 0.06);
 
@@ -34,7 +31,6 @@
   --radius-control: 10px;
 }
 
-/* 2. Ocean Breeze */
 :root[data-theme="ocean-breeze"] {
   --background: #eaf5f6;
   --surface: #ffffff;
@@ -49,7 +45,6 @@
   --shadow: 0 6px 22px rgba(29, 48, 53, 0.06);
 }
 
-/* 3. Sage Garden */
 :root[data-theme="sage-garden"] {
   --background: #eff4e9;
   --surface: #ffffff;
@@ -64,7 +59,6 @@
   --shadow: 0 6px 22px rgba(41, 51, 38, 0.06);
 }
 
-/* 4. Terracotta */
 :root[data-theme="terracotta"] {
   --background: #fbf0e9;
   --surface: #ffffff;
@@ -79,7 +73,6 @@
   --shadow: 0 6px 22px rgba(53, 41, 35, 0.06);
 }
 
-/* 5. Rose Quartz */
 :root[data-theme="rose-quartz"] {
   --background: #faf0f5;
   --surface: #ffffff;
@@ -94,7 +87,6 @@
   --shadow: 0 6px 22px rgba(52, 38, 48, 0.06);
 }
 
-/* 6. Arctic Sky */
 :root[data-theme="arctic-sky"] {
   --background: #eff5fc;
   --surface: #ffffff;
@@ -109,7 +101,6 @@
   --shadow: 0 6px 22px rgba(32, 45, 62, 0.06);
 }
 
-/* 7. Amethyst Bloom */
 :root[data-theme="amethyst-bloom"] {
   --background: #f3effa;
   --surface: #ffffff;
@@ -124,7 +115,6 @@
   --shadow: 0 6px 22px rgba(47, 39, 60, 0.06);
 }
 
-/* 8. Champagne */
 :root[data-theme="champagne"] {
   --background: #f5f1e8;
   --surface: #ffffff;
@@ -139,6 +129,8 @@
   --shadow: 0 6px 22px rgba(51, 47, 38, 0.06);
 }
 
+/* 2. Base page and layout */
+
 body {
   min-height: 100vh;
   background: var(--background);
@@ -147,7 +139,13 @@ body {
   line-height: 1.5;
 }
 
-/* 2. Header */
+main {
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 0 20px 30px;
+}
+
+/* 3. Header and branding */
 
 .app-header {
   display: flex;
@@ -155,7 +153,7 @@ body {
   justify-content: space-between;
   gap: 12px;
   max-width: 690px;
-  margin: auto;
+  margin: 0 auto;
   padding: 28px 22px;
 }
 
@@ -188,15 +186,27 @@ body {
   font-size: 13px;
 }
 
-/* 3. Main layout */
-
-main {
-  max-width: 650px;
-  margin: auto;
-  padding: 0 20px 30px;
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
-/* 4. Welcome card */
+.header-actions .about-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+.header-actions .about-button svg {
+  display: block;
+}
+
+/* 4. Welcome card and home tools */
 
 .welcome {
   margin-bottom: 25px;
@@ -227,8 +237,6 @@ main {
   font-size: 14px;
   line-height: 1.7;
 }
-
-/* 5. Tool cards */
 
 .tools {
   display: grid;
@@ -295,11 +303,11 @@ main {
   font-weight: 600;
 }
 
-/* 6. Shared tool panels */
+/* 5. Shared tool panels and form controls */
 
 .password-panel {
-  margin-top: 25px;
-  padding: 22px;
+  margin: 25px auto 20px;
+  padding: 24px 22px;
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   background: var(--surface);
@@ -322,8 +330,6 @@ main {
   margin-bottom: 10px;
   color: var(--text);
 }
-
-/* 7. Form controls */
 
 input,
 textarea {
@@ -377,7 +383,7 @@ textarea::placeholder {
   opacity: 1;
 }
 
-/* 8. Password generator options */
+/* 6. Password generator and strength indicator */
 
 #passwordLength {
   width: 100%;
@@ -401,8 +407,6 @@ textarea::placeholder {
   accent-color: var(--accent-strong);
 }
 
-/* 9. Password visibility */
-
 .password-display {
   display: flex;
   align-items: stretch;
@@ -423,8 +427,6 @@ textarea::placeholder {
   color: var(--text);
   cursor: pointer;
 }
-
-/* 10. Password strength */
 
 .strength-section {
   margin: 8px 0 18px;
@@ -477,7 +479,7 @@ textarea::placeholder {
   font-size: 12px;
 }
 
-/* 11. Buttons */
+/* 7. Shared buttons */
 
 button {
   font-family: inherit;
@@ -489,13 +491,14 @@ button:active {
   transform: scale(0.98);
 }
 
-/* Tool button layout */
-
 #generateButton,
 #hashButton,
 #encodeButton,
 #urlEncodeButton,
 #cleanLinkButton,
+#scanAppsButton,
+#grantUsageAccessButton,
+#refreshUsageButton,
 #copyButton,
 #copyHashButton,
 #clearHashButton,
@@ -503,7 +506,6 @@ button:active {
 #copyBase64Button,
 #clearBase64Button,
 #urlDecodeButton,
-#scanAppsButton,
 #exportAppsJsonButton,
 #exportAppsTxtButton,
 #copyUrlButton,
@@ -518,25 +520,21 @@ button:active {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease,
-    transform 0.15s ease;
 }
-
-/* Primary buttons */
 
 #generateButton,
 #hashButton,
 #encodeButton,
 #urlEncodeButton,
+#cleanLinkButton,
 #scanAppsButton,
-#cleanLinkButton {
+#grantUsageAccessButton,
+#refreshUsageButton {
   width: 100%;
   border-color: var(--accent);
   background: var(--accent);
   color: var(--text);
 }
-
-/* Secondary buttons */
 
 #copyButton,
 #copyHashButton,
@@ -551,23 +549,26 @@ button:active {
 #clearUrlButton,
 #copyCleanedLinkButton,
 #clearLinkHistoryButton,
-.link-history-actions button {
+.link-history-actions button,
+#pickQrImageButton,
+#copyQrContentButton,
+#stopQrScanButton,
+#clearQrHistoryButton {
+  border: 1px solid var(--border);
   background: var(--surface-hover);
   color: var(--text);
 }
-
-/* Primary button hover */
 
 #generateButton:hover,
 #hashButton:hover,
 #encodeButton:hover,
 #urlEncodeButton:hover,
+#cleanLinkButton:hover,
 #scanAppsButton:hover,
-#cleanLinkButton:hover {
+#grantUsageAccessButton:hover,
+#refreshUsageButton:hover {
   background: var(--accent-secondary);
 }
-
-/* Secondary button hover */
 
 #copyButton:hover,
 #copyHashButton:hover,
@@ -582,7 +583,11 @@ button:active {
 #clearUrlButton:hover,
 #copyCleanedLinkButton:hover,
 #clearLinkHistoryButton:hover,
-.link-history-actions button:hover {
+.link-history-actions button:hover,
+#pickQrImageButton:hover,
+#copyQrContentButton:hover,
+#stopQrScanButton:hover,
+#clearQrHistoryButton:hover {
   background: var(--accent);
 }
 
@@ -592,7 +597,52 @@ button:disabled {
   transform: none;
 }
 
-/* 12. Navigation */
+/* Usage period selector buttons */
+
+.usage-period-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin: 20px 0;
+}
+
+#usageTodayButton,
+#usageWeekButton {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-hover);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#usageTodayButton:hover,
+#usageWeekButton:hover {
+  background: var(--accent);
+}
+
+#usageTodayButton[aria-pressed="true"],
+#usageWeekButton[aria-pressed="true"] {
+  border-color: var(--accent-strong);
+  background: var(--accent);
+  color: var(--text);
+}
+
+#grantUsageAccessButton,
+#refreshUsageButton {
+  min-height: 46px;
+  padding: 13px 16px;
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* 8. Navigation and dedicated tool screens */
 
 .back-button,
 .about-button {
@@ -611,32 +661,15 @@ button:disabled {
   font-size: 14px;
 }
 
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
-.header-actions .about-button {
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.header-actions .about-button svg {
-  display: block;
-}
-
 .back-button:hover,
 .about-button:hover {
   background: var(--surface-hover);
 }
 
-/* Hide home screen when a tool is open */
+body.tool-open .app-header,
+body.tool-open .app-footer {
+  display: none;
+}
 
 body.tool-open .welcome,
 body.tool-open .tools,
@@ -644,7 +677,29 @@ body.tool-open .privacy-overview-card {
   display: none;
 }
 
-/* 13. About screen */
+body.tool-open main {
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 24px 22px 40px;
+}
+
+body.tool-open .password-panel {
+  max-width: 720px;
+  margin: 8px auto 20px;
+  padding: 24px 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+body.tool-open .password-panel h2 {
+  margin-bottom: 8px;
+  font-size: 23px;
+}
+
+/* 9. About screen and update checker */
 
 .about-card {
   margin: 18px 0;
@@ -687,16 +742,14 @@ body.tool-open .privacy-overview-card {
   letter-spacing: 0.3px;
 }
 
-/* Software update checker */
-
 #check-updates-btn {
   width: 100%;
   margin-top: 12px;
   padding: 13px;
-  border: 1px solid #c9b8ef;
+  border: 1px solid var(--accent);
   border-radius: var(--radius-control);
   background: var(--accent);
-  color: #242033;
+  color: var(--text);
   font-family: inherit;
   font-size: 14px;
   font-weight: 600;
@@ -704,7 +757,7 @@ body.tool-open .privacy-overview-card {
 }
 
 #check-updates-btn:hover {
-  background: #d5c2fa;
+  background: var(--accent-secondary);
 }
 
 #check-updates-btn:disabled {
@@ -726,597 +779,7 @@ body.tool-open .privacy-overview-card {
   text-decoration: underline;
 }
 
-/* 14. Footer */
-
-.app-footer,
-footer {
-  padding: 25px 15px;
-  color: var(--muted);
-  text-align: center;
-  font-size: 12px;
-}
-
-.app-footer {
-  padding-top: 28px;
-  line-height: 1.9;
-}
-
-.brand-credit strong {
-  color: var(--gold-text);
-  font-weight: 700;
-}
-
-/* 15. Accessibility */
-
-button:focus-visible,
-.tool-card:focus-visible,
-input:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid var(--accent-strong);
-  outline-offset: 3px;
-}
-
-.password-panel [hidden] {
-  display: none;
-}
-
-/* Appearance theme selector */
-
-.theme-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 22px;
-}
-
-.theme-option {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  color: var(--text);
-  font-family: inherit;
-  font-size: 13px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.theme-option[aria-pressed="true"] {
-  border: 2px solid var(--accent-strong);
-  padding: 11px;
-  background: var(--surface-hover);
-  font-weight: 600;
-}
-
-.theme-option:focus-visible {
-  outline: 2px solid var(--accent-strong);
-  outline-offset: 3px;
-}
-
-.theme-swatch {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  border-radius: 9px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-}
-
-.swatch-indigo {
-  background: linear-gradient(135deg, #f4f0fa 50%, #59477f 50%);
-}
-.swatch-ocean {
-  background: linear-gradient(135deg, #eaf5f6 50%, #286a78 50%);
-}
-.swatch-sage {
-  background: linear-gradient(135deg, #eff4e9 50%, #527442 50%);
-}
-.swatch-terracotta {
-  background: linear-gradient(135deg, #fbf0e9 50%, #a65335 50%);
-}
-.swatch-rose {
-  background: linear-gradient(135deg, #faf0f5 50%, #965575 50%);
-}
-.swatch-arctic {
-  background: linear-gradient(135deg, #eff5fc 50%, #426b9c 50%);
-}
-.swatch-amethyst {
-  background: linear-gradient(135deg, #f3effa 50%, #70529d 50%);
-}
-.swatch-champagne {
-  background: linear-gradient(135deg, #f5f1e8 50%, #8065a8 50%);
-}
-
-/* Link Privacy Inspector */
-
-.link-history {
-  margin-top: 28px;
-}
-
-.link-history-entry {
-  margin-top: 12px;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  overflow-wrap: anywhere;
-}
-
-.link-history-entry summary {
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.link-history-entry p {
-  overflow-wrap: anywhere;
-}
-
-.link-history-entry ul {
-  padding-left: 20px;
-  overflow-wrap: anywhere;
-}
-
-.link-history-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 14px;
-}
-
-.link-history-actions button {
-  flex: 1;
-  min-width: 100px;
-}
-
-#removedParameterList {
-  overflow-wrap: anywhere;
-}
-
-#linkInspectorMessage {
-  overflow-wrap: anywhere;
-}
-
-.link-history-actions button {
-  flex: 1 1 120px;
-  min-width: 0;
-  margin: 0;
-}
-
-.link-history-entry {
-  background: var(--surface);
-  color: var(--text);
-}
-
-.link-history-entry summary:hover {
-  color: var(--accent-strong);
-}
-
-/* Link Inspector input and output spacing */
-
-#linkInspectorInput,
-#originalLinkOutput,
-#cleanedLinkOutput {
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-  padding: 14px;
-  margin: 8px 0 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  color: var(--text);
-  font-family: inherit;
-  font-size: 14px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-#linkInspectorInput {
-  resize: vertical;
-  min-height: 100px;
-}
-
-#originalLinkOutput,
-#cleanedLinkOutput {
-  resize: vertical;
-}
-
-/* QR camera scanner */
-body.barcode-scanner-active {
-  background: transparent !important;
-}
-
-body.barcode-scanner-active > *:not(main) {
-  display: none !important;
-}
-
-body.barcode-scanner-active main {
-  background: transparent !important;
-}
-
-body.barcode-scanner-active main > *:not(#qrScannerOverlay) {
-  display: none !important;
-}
-
-#qrScannerOverlay[hidden] {
-  display: none !important;
-}
-
-body.barcode-scanner-active #qrScannerOverlay {
-  display: flex;
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 16px;
-  padding: 24px;
-  background: transparent;
-}
-
-#qrScannerOverlay p {
-  color: white;
-  text-align: center;
-  text-shadow: 0 1px 4px #000;
-}
-
-/* QR Privacy Preview buttons */
-
-#scanQrButton,
-#pickQrImageButton {
-  display: block;
-  width: 100%;
-  padding: 13px;
-  margin: 10px 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-#scanQrButton {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--text);
-}
-
-#scanQrButton:hover {
-  background: var(--accent-secondary);
-}
-
-#pickQrImageButton {
-  background: var(--surface-hover);
-  color: var(--text);
-}
-
-#pickQrImageButton:hover {
-  background: var(--accent);
-}
-
-#copyQrContentButton,
-#stopQrScanButton {
-  padding: 13px;
-  margin: 10px 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface-hover);
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-#copyQrContentButton {
-  width: 100%;
-}
-
-#copyQrContentButton:hover {
-  background: var(--accent);
-}
-
-/* QR Scan History */
-
-.qr-history-panel {
-  margin-top: 24px;
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-}
-
-.qr-history-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.qr-history-header h3 {
-  margin: 0;
-}
-
-#clearQrHistoryButton {
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface-hover);
-  color: var(--text);
-  font-size: 13px;
-  cursor: pointer;
-}
-
-#clearQrHistoryButton:hover {
-  background: var(--accent);
-}
-
-#qrHistoryEmpty {
-  color: var(--text-muted);
-  font-size: 14px;
-}
-
-#qrHistoryList {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-/* QR Privacy Preview status message */
-
-#qrMessage {
-  margin: 16px 0;
-  padding: 12px 14px;
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-#qrMessage:empty {
-  display: none;
-}
-
-/* Link Inspector and QR Preview textareas */
-
-#linkInspectorInput,
-#originalLinkOutput,
-#cleanedLinkOutput,
-#qrContent {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
-  padding: 14px;
-  margin: 12px 0 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--background);
-  color: var(--text);
-  font-family: inherit;
-  font-size: 15px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-  resize: vertical;
-}
-
-#linkInspectorInput,
-#qrContent {
-  min-height: 110px;
-}
-
-#originalLinkOutput,
-#cleanedLinkOutput {
-  min-height: 100px;
-}
-
-#qrContent {
-  font-family: monospace;
-}
-
-/* Link Inspector cleaning report */
-
-#linkCleaningReport {
-  margin-top: 24px;
-  padding: 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-}
-
-#linkCleaningReport h3 {
-  margin: 20px 0 12px;
-  font-size: 16px;
-}
-
-#linkCleaningReport h3:first-child {
-  margin-top: 0;
-}
-
-#linkCleaningReport p {
-  margin: 14px 0 8px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-#removedParameterCount {
-  display: inline-block;
-  margin: 0 0 12px;
-  padding: 5px 12px;
-  border-radius: 8px;
-  background: var(--background);
-  color: var(--text);
-  font-size: 18px;
-}
-
-#removedParameterList {
-  padding-left: 22px;
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-}
-
-/* Link Inspector history layout */
-
-.link-history {
-  margin-top: 28px;
-  padding: 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-}
-
-.link-history > h3 {
-  margin: 0 0 8px;
-  font-size: 16px;
-}
-
-.link-history > p {
-  margin: 0 0 16px;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-#linkHistoryList {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-#clearLinkHistoryButton {
-  width: 100%;
-  margin-top: 16px;
-}
-
-/* Privacy tools status messages */
-
-#linkInspectorMessage,
-#qrMessage {
-  box-sizing: border-box;
-  width: 100%;
-  margin: 16px 0;
-  padding: 13px 15px;
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--accent);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 14px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-#linkInspectorMessage:empty,
-#qrMessage:empty {
-  display: none;
-}
-
-/* QR decoded result layout */
-
-#qrResult {
-  margin-top: 20px;
-  padding: 18px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--surface);
-}
-
-#qrResult h3 {
-  margin: 0 0 12px;
-  font-size: 16px;
-}
-
-#qrResult textarea {
-  margin: 0 0 18px;
-}
-
-#qrDomainSection,
-#qrTrackingSection {
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-}
-
-#qrDomainSection p {
-  margin: 0 0 8px;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-#qrDomain {
-  display: block;
-  overflow-wrap: anywhere;
-  line-height: 1.5;
-}
-
-#qrTrackingList {
-  padding-left: 22px;
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-}
-
-#qrResult #copyQrContentButton {
-  margin-top: 18px;
-}
-
-/* Dedicated tool screens */
-
-body.tool-open .app-header,
-body.tool-open .app-footer {
-  display: none;
-}
-
-body.tool-open main {
-  width: 100%;
-  max-width: 760px;
-  box-sizing: border-box;
-  margin: 0 auto;
-  padding: 20px 20px 40px;
-}
-
-body.tool-open .password-panel {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 0;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-}
-
-body.tool-open .password-panel h2 {
-  margin-bottom: 8px;
-  font-size: 23px;
-}
-
-/* Comfortable spacing on dedicated tool screens */
-
-body.tool-open main {
-  max-width: 620px;
-  padding: 24px 22px 40px;
-}
-
-body.tool-open .password-panel {
-  padding: 8px;
-}
-
-/* Dedicated tool window */
-
-body.tool-open .password-panel {
-  margin: 8px auto 20px;
-  padding: 24px 22px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-
-/* Privacy Overview dashboard card */
+/* 10. Privacy Overview */
 
 .privacy-overview-card {
   display: flex;
@@ -1373,8 +836,6 @@ body.tool-open .password-panel {
   font-size: 22px;
 }
 
-/* Privacy Overview guide */
-
 .privacy-guide-intro,
 .privacy-guide-footer {
   margin: 20px 0;
@@ -1419,7 +880,7 @@ body.tool-open .password-panel {
 .permission-guide-item summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 12px;
   padding: 15px;
   color: var(--text);
@@ -1434,13 +895,24 @@ body.tool-open .password-panel {
 }
 
 .permission-guide-item summary::after {
-  content: "+";
+  order: -1;
+  margin-right: 2px;
   color: var(--accent-strong);
   font-size: 19px;
+  content: "+";
 }
 
 .permission-guide-item[open] summary::after {
   content: "−";
+}
+
+.permission-guide-item summary > span:first-child {
+  order: 0;
+}
+
+.permission-guide-item summary > span:last-child {
+  order: 1;
+  margin-left: auto;
 }
 
 .permission-guide-item > p {
@@ -1476,8 +948,6 @@ body.tool-open .password-panel {
 .privacy-guide-footer {
   margin-top: 26px;
 }
-
-/* Installed app permission results */
 
 .permission-app-list {
   margin: 0 15px 15px;
@@ -1521,27 +991,7 @@ body.tool-open .password-panel {
   font-size: 11px;
 }
 
-/* Keep permission sensitivity indicators aligned right */
-
-.permission-guide-item summary {
-  justify-content: flex-start;
-}
-
-.permission-guide-item summary::after {
-  order: -1;
-  margin-right: 2px;
-}
-
-.permission-guide-item summary > span:first-child {
-  order: 0;
-}
-
-.permission-guide-item summary > span:last-child {
-  order: 1;
-  margin-left: auto;
-}
-
-/* App Inventory */
+/* 11. App Inventory */
 
 .app-inventory-filter {
   display: flex !important;
@@ -1564,9 +1014,9 @@ body.tool-open .password-panel {
 
 .app-inventory-details {
   margin-top: 12px;
+  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
-  overflow: hidden;
   background: var(--background);
 }
 
@@ -1647,22 +1097,608 @@ body.tool-open .password-panel {
   margin: 5px 5px 5px 0;
 }
 
-/* 16. Small screens */
+/* 12. App Usage Insights */
+
+.usage-summary-card,
+.usage-chart-card,
+.usage-apps-card {
+  padding: 18px;
+  margin: 16px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--background);
+}
+
+.usage-summary-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.usage-summary-card h3 {
+  margin: 8px 0;
+  color: var(--accent-strong);
+  font-size: 32px;
+}
+
+.usage-chart-card h3,
+.usage-apps-card h3 {
+  margin-bottom: 18px;
+  font-size: 16px;
+}
+
+#usageChart {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 220px;
+  height: 220px;
+  max-width: 100%;
+  margin: 10px auto 22px;
+  border-radius: 50%;
+}
+
+#usageChartCenter {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 62%;
+  height: 62%;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+#usageChartCenter strong {
+  color: var(--text);
+  font-size: 19px;
+}
+
+#usageChartCenter span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+#usageChartLegend {
+  display: grid;
+  gap: 10px;
+}
+
+.usage-chart-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.usage-chart-dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.usage-app-entry {
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.usage-app-entry:last-child {
+  border-bottom: 0;
+}
+
+.usage-app-details {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+  font-size: 13px;
+}
+
+.usage-app-details strong {
+  color: var(--text);
+}
+
+.usage-app-details span {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.usage-app-progress {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--surface-hover);
+}
+
+.usage-app-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent-strong);
+}
+
+.usage-app-percentage {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  text-align: right;
+}
+
+#usageDataMessage {
+  margin: 14px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* 13. Link Privacy Inspector */
+
+#linkInspectorInput,
+#originalLinkOutput,
+#cleanedLinkOutput {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 100px;
+  padding: 14px;
+  margin: 12px 0 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--background);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  resize: vertical;
+}
+
+#linkInspectorInput {
+  min-height: 110px;
+}
+
+#linkInspectorMessage,
+#qrMessage {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 16px 0;
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#linkInspectorMessage:empty,
+#qrMessage:empty {
+  display: none;
+}
+
+#linkCleaningReport {
+  margin-top: 24px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+#linkCleaningReport h3 {
+  margin: 20px 0 12px;
+  font-size: 16px;
+}
+
+#linkCleaningReport h3:first-child {
+  margin-top: 0;
+}
+
+#linkCleaningReport p {
+  margin: 14px 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+#removedParameterCount {
+  display: inline-block;
+  margin: 0 0 12px;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--text);
+  font-size: 18px;
+}
+
+#removedParameterList {
+  padding-left: 22px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.link-history {
+  margin-top: 28px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+.link-history > h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.link-history > p {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#linkHistoryList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.link-history-entry {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.link-history-entry summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.link-history-entry summary:hover {
+  color: var(--accent-strong);
+}
+
+.link-history-entry p,
+.link-history-entry ul {
+  overflow-wrap: anywhere;
+}
+
+.link-history-entry ul {
+  padding-left: 20px;
+}
+
+.link-history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.link-history-actions button {
+  flex: 1 1 120px;
+  min-width: 0;
+  margin: 0;
+}
+
+#clearLinkHistoryButton {
+  width: 100%;
+  margin-top: 16px;
+}
+
+/* 14. QR Privacy Preview */
+
+body.barcode-scanner-active {
+  background: transparent !important;
+}
+
+body.barcode-scanner-active > *:not(main) {
+  display: none !important;
+}
+
+body.barcode-scanner-active main {
+  background: transparent !important;
+}
+
+body.barcode-scanner-active main > *:not(#qrScannerOverlay) {
+  display: none !important;
+}
+
+#qrScannerOverlay[hidden] {
+  display: none !important;
+}
+
+body.barcode-scanner-active #qrScannerOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  padding: 24px;
+  background: transparent;
+}
+
+#qrScannerOverlay p {
+  color: white;
+  text-align: center;
+  text-shadow: 0 1px 4px #000;
+}
+
+#scanQrButton,
+#pickQrImageButton {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#scanQrButton {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--text);
+}
+
+#scanQrButton:hover {
+  background: var(--accent-secondary);
+}
+
+#copyQrContentButton,
+#stopQrScanButton {
+  padding: 13px;
+  margin: 10px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-hover);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#copyQrContentButton {
+  width: 100%;
+}
+
+#copyQrContentButton:hover {
+  background: var(--accent);
+}
+
+.qr-history-panel {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+.qr-history-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.qr-history-header h3 {
+  margin: 0;
+}
+
+#clearQrHistoryButton {
+  padding: 8px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#qrHistoryEmpty {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+#qrHistoryList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+#qrContent {
+  display: block;
+  width: 100%;
+  min-height: 110px;
+  padding: 14px;
+  margin: 12px 0 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--background);
+  color: var(--text);
+  font-family: monospace;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  resize: vertical;
+}
+
+#qrResult {
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+#qrResult h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+#qrResult textarea {
+  margin: 0 0 18px;
+}
+
+#qrDomainSection,
+#qrTrackingSection {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+#qrDomainSection p {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+#qrDomain {
+  display: block;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+#qrTrackingList {
+  padding-left: 22px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+#qrResult #copyQrContentButton {
+  margin-top: 18px;
+}
+
+/* 15. Footer and accessibility */
+
+.app-footer,
+footer {
+  padding: 25px 15px;
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+}
+
+.app-footer {
+  padding-top: 28px;
+  line-height: 1.9;
+}
+
+.brand-credit strong {
+  color: var(--gold-text);
+  font-weight: 700;
+}
+
+button:focus-visible,
+.tool-card:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 3px;
+}
+
+.password-panel [hidden] {
+  display: none;
+}
+
+/* 16. Appearance theme selector */
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.theme-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.theme-option[aria-pressed="true"] {
+  padding: 11px;
+  border: 2px solid var(--accent-strong);
+  background: var(--surface-hover);
+  font-weight: 600;
+}
+
+.theme-option:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 3px;
+}
+
+.theme-swatch {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 9px;
+}
+
+.swatch-indigo {
+  background: linear-gradient(135deg, #f4f0fa 50%, #59477f 50%);
+}
+
+.swatch-ocean {
+  background: linear-gradient(135deg, #eaf5f6 50%, #286a78 50%);
+}
+
+.swatch-sage {
+  background: linear-gradient(135deg, #eff4e9 50%, #527442 50%);
+}
+
+.swatch-terracotta {
+  background: linear-gradient(135deg, #fbf0e9 50%, #a65335 50%);
+}
+
+.swatch-rose {
+  background: linear-gradient(135deg, #faf0f5 50%, #965575 50%);
+}
+
+.swatch-arctic {
+  background: linear-gradient(135deg, #eff5fc 50%, #426b9c 50%);
+}
+
+.swatch-amethyst {
+  background: linear-gradient(135deg, #f3effa 50%, #70529d 50%);
+}
+
+.swatch-champagne {
+  background: linear-gradient(135deg, #f5f1e8 50%, #8065a8 50%);
+}
+
+/* 17. Responsive layouts */
 
 @media (max-width: 480px) {
   body.tool-open main {
     padding: 20px 18px 32px;
   }
+
   body.tool-open .password-panel {
     padding: 20px 17px;
   }
 }
 
 @media (max-width: 360px) {
-  .tools {
-    grid-template-columns: 1fr;
-  }
-
+  .tools,
   .theme-grid {
     grid-template-columns: 1fr;
   }
