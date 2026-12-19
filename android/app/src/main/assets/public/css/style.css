@@ -1302,6 +1302,231 @@ body.tool-open .password-panel {
   box-shadow: var(--shadow);
 }
 
+/* Privacy Overview dashboard card */
+
+.privacy-overview-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+  margin: 0 0 22px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.privacy-overview-card:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent-strong);
+}
+
+.privacy-overview-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: var(--accent);
+  font-size: 23px;
+}
+
+.privacy-overview-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.privacy-overview-content strong {
+  font-size: 15px;
+}
+
+.privacy-overview-content span {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.privacy-overview-arrow {
+  color: var(--accent-strong);
+  font-size: 22px;
+}
+
+/* Privacy Overview guide */
+
+.privacy-guide-intro,
+.privacy-guide-footer {
+  margin: 20px 0;
+  padding: 17px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--background);
+}
+
+.privacy-guide-intro h3,
+.privacy-guide-footer h3 {
+  margin-bottom: 8px;
+  font-size: 15px;
+}
+
+.privacy-guide-intro p,
+.privacy-guide-footer p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.privacy-category-heading {
+  margin: 26px 0 14px;
+  font-size: 17px;
+}
+
+.permission-guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.permission-guide-item {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--background);
+}
+
+.permission-guide-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.permission-guide-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.permission-guide-item summary::after {
+  content: "+";
+  color: var(--accent-strong);
+  font-size: 19px;
+}
+
+.permission-guide-item[open] summary::after {
+  content: "−";
+}
+
+.permission-guide-item > p {
+  margin: 0;
+  padding: 0 15px 12px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.permission-guide-item > p:last-child {
+  padding-bottom: 16px;
+}
+
+.permission-risk {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.permission-risk.high {
+  background: #f3e5e1;
+  color: #934c3d;
+}
+
+.permission-risk.moderate {
+  background: var(--accent);
+  color: var(--gold-text);
+}
+
+.privacy-guide-footer {
+  margin-top: 26px;
+}
+
+/* Installed app permission results */
+
+.permission-app-list {
+  margin: 0 15px 15px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+
+.permission-app-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.permission-app-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.permission-app-entry:last-child {
+  border-bottom: none;
+}
+
+.permission-app-entry > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.permission-app-status {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Keep permission sensitivity indicators aligned right */
+
+.permission-guide-item summary {
+  justify-content: flex-start;
+}
+
+.permission-guide-item summary::after {
+  order: -1;
+  margin-right: 2px;
+}
+
+.permission-guide-item summary > span:first-child {
+  order: 0;
+}
+
+.permission-guide-item summary > span:last-child {
+  order: 1;
+  margin-left: auto;
+}
+
 /* 16. Small screens */
 
 @media (max-width: 480px) {

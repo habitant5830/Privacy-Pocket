@@ -87,8 +87,102 @@ const clearQrHistoryButton = document.getElementById("clearQrHistoryButton");
 const BarcodeScanner = capacitorBarcodeScanner.BarcodeScanner;
 const FilePicker = capacitorFilePicker.FilePicker;
 
+const AppPermission = Capacitor.registerPlugin("AppPermissionPlugin");
+
 const aboutPanel = document.getElementById("aboutPanel");
 const aboutTool = document.getElementById("aboutTool");
+
+// Privacy Overview
+const privacyOverviewTool = document.getElementById("privacyOverviewTool");
+const privacyOverviewPanel = document.getElementById("privacyOverviewPanel");
+
+// Load installed apps requesting sensitive permissions
+async function loadPermissionOverview() {
+  const permissionMap = {
+    CAMERA: ["android.permission.CAMERA"],
+    RECORD_AUDIO: ["android.permission.RECORD_AUDIO"],
+    LOCATION: [
+      "android.permission.ACCESS_FINE_LOCATION",
+      "android.permission.ACCESS_COARSE_LOCATION",
+    ],
+    READ_CONTACTS: ["android.permission.READ_CONTACTS"],
+    READ_CALENDAR: ["android.permission.READ_CALENDAR"],
+    MEDIA: [
+      "android.permission.READ_EXTERNAL_STORAGE",
+      "android.permission.READ_MEDIA_IMAGES",
+      "android.permission.READ_MEDIA_VIDEO",
+      "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+    ],
+    SMS_CALL_LOG: [
+      "android.permission.READ_SMS",
+      "android.permission.READ_CALL_LOG",
+    ],
+    READ_PHONE_STATE: ["android.permission.READ_PHONE_STATE"],
+    BLUETOOTH_CONNECT: ["android.permission.BLUETOOTH_CONNECT"],
+  };
+
+  try {
+    const response = await AppPermission.getPermissionOverview();
+    const apps = response.apps || [];
+
+    document.querySelectorAll(".permission-app-list").forEach((container) => {
+      const permissions = permissionMap[container.dataset.permission] || [];
+
+      const matchingApps = apps
+        .map((app) => {
+          const matches = (app.permissions || []).filter((item) =>
+            permissions.includes(item.permission),
+          );
+
+          if (matches.length === 0) return null;
+
+          const grantedCount = matches.filter((item) => item.granted).length;
+
+          let status = "Not allowed";
+
+          if (grantedCount === matches.length) {
+            status = "Allowed";
+          } else if (grantedCount > 0) {
+            status = "Partially allowed";
+          }
+
+          return { name: app.appName, status };
+        })
+        .filter(Boolean);
+
+      container.replaceChildren();
+
+      if (matchingApps.length === 0) {
+        const message = document.createElement("p");
+        message.textContent = "No installed apps request this permission.";
+        message.className = "permission-app-empty";
+        container.appendChild(message);
+        return;
+      }
+
+      matchingApps.forEach((app) => {
+        const item = document.createElement("div");
+        item.className = "permission-app-entry";
+
+        const name = document.createElement("span");
+        name.textContent = app.name;
+
+        const status = document.createElement("span");
+        status.textContent = app.status;
+        status.className = "permission-app-status";
+
+        item.append(name, status);
+        container.appendChild(item);
+      });
+    });
+  } catch (error) {
+    console.error("Unable to load permission overview:", error);
+
+    document.querySelectorAll(".permission-app-list").forEach((container) => {
+      container.textContent = "Unable to retrieve installed app permissions.";
+    });
+  }
+}
 
 // Update displayed password length
 passwordLength.addEventListener("input", () => {
@@ -875,6 +969,7 @@ const toolPanels = [
   urlPanel,
   linkInspectorPanel,
   qrPreviewPanel,
+  privacyOverviewPanel,
   aboutPanel,
   appearancePanel,
 ];
@@ -944,6 +1039,11 @@ linkInspectorTool.addEventListener("click", () => {
 
 qrPreviewTool.addEventListener("click", () => {
   openTool(qrPreviewPanel);
+});
+
+privacyOverviewTool.addEventListener("click", async () => {
+  openTool(privacyOverviewPanel);
+  await loadPermissionOverview();
 });
 
 document.addEventListener("click", (event) => {

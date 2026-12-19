@@ -83,6 +83,19 @@
         </p>
       </section>
 
+      <button
+        class="privacy-overview-card"
+        id="privacyOverviewTool"
+        type="button"
+      >
+        <span class="privacy-overview-icon">🛡</span>
+        <span class="privacy-overview-content">
+          <strong>Privacy Overview</strong>
+          <span>Understand permissions and protect your privacy.</span>
+        </span>
+        <span class="privacy-overview-arrow">→</span>
+      </button>
+
       <section class="tools">
         <button class="tool-card" id="passwordTool" type="button">
           <span class="tool-icon">🔐</span>
@@ -392,6 +405,240 @@
           </div>
 
           <button id="copyQrContentButton" type="button">Copy Content</button>
+        </div>
+      </section>
+
+      <!-- Privacy Overview -->
+      <section class="password-panel" id="privacyOverviewPanel" hidden>
+        <button class="back-button" type="button">← Back to tools</button>
+
+        <h2>Privacy Overview</h2>
+        <p>
+          Understand what Android permissions allow, what information they
+          expose, and how to manage access safely.
+        </p>
+
+        <div class="privacy-guide-intro">
+          <h3>Before granting permission</h3>
+          <p>
+            Ask whether the app really needs this access for the feature you
+            want to use. You can often deny it or allow access only while using
+            the app.
+          </p>
+        </div>
+
+        <h3 class="privacy-category-heading">Permission categories</h3>
+
+        <div class="permission-guide-list">
+          <details class="permission-guide-item">
+            <summary>
+              <span>Camera</span>
+              <span class="permission-risk high">High sensitivity</span>
+            </summary>
+            <p>
+              Allows an app to use your device camera to capture photos or
+              video.
+            </p>
+            <p>
+              <strong>Privacy consideration:</strong> Camera access can expose
+              your surroundings and anything you point the camera at.
+            </p>
+            <p>
+              <strong>Good practice:</strong> Grant access only when using
+              camera features.
+            </p>
+
+            <div class="permission-app-list" data-permission="CAMERA">
+              <p class="permission-app-empty">Loading installed apps...</p>
+            </div>
+          </details>
+
+          <details class="permission-guide-item">
+            <summary>
+              <span>Microphone</span>
+              <span class="permission-risk high">High sensitivity</span>
+            </summary>
+            <p>Allows an app to record audio through your device microphone.</p>
+            <p>
+              <strong>Privacy consideration:</strong> Audio may reveal
+              conversations and activity around you.
+            </p>
+            <p>
+              <strong>Good practice:</strong> Allow it only for features that
+              genuinely need audio recording.
+            </p>
+            <div class="permission-app-list" data-permission="RECORD_AUDIO">
+              <p class="permission-app-empty">Loading installed apps...</p>
+            </div>
+          </details>
+
+          <details class="permission-guide-item">
+            <summary>
+              <span>Location</span>
+              <span class="permission-risk high">High sensitivity</span>
+            </summary>
+            <p>Allows an app to access your approximate or precise location.</p>
+            <p>
+              <strong>Privacy consideration:</strong> Location data can reveal
+              where you live, work, and travel.
+            </p>
+            <p>
+              <strong>Good practice:</strong> Prefer approximate location or
+              access only while using the app when sufficient.
+            </p>
+            <div class="permission-app-list" data-permission="LOCATION">
+              <p class="permission-app-empty">Loading installed apps...</p>
+            </div>
+          </details>
+
+          <details class="permission-guide-item">
+            <summary>
+              <span>Contacts</span>
+              <span class="permission-risk high">High sensitivity</span>
+            </summary>
+            <p>
+              Allows an app to read or modify contacts stored on your device.
+            </p>
+            <p>
+              <strong>Privacy consideration:</strong> Your address book contains
+              information about other people too.
+            </p>
+            <p>
+              <strong>Good practice:</strong> Avoid granting full contact access
+              when selecting or sharing one contact is enough.
+            </p>
+            <div class="permission-app-list" data-permission="READ_CONTACTS">
+              <p class="permission-app-empty">Loading installed apps...</p>
+            </div>
+          </details>
+
+          <details class="permission-guide-item">
+            <summary>
+              <span>Calendar</span>
+              <span class="permission-risk moderate">Moderate sensitivity</span>
+            </summary>
+            <p>
+              Allows an app to read or modify calendar events stored on your
+              device.
+            </p>
+            <p>
+              <strong>Privacy consideration:</strong> Calendar entries can
+              reveal appointments, routines, and personal plans.
+            </p>
+            <p>
+              <strong>Good practice:</strong> Grant access only when calendar
+              features genuinely require it.
+            </p>
+            <div class="permission-app-list" data-permission="READ_CALENDAR">
+              <p class="permission-app-empty">Loading installed apps...</p>
+            </div>
+          </details>
+
+          <details class="permission-guide-item">
+            <summary>
+              <span>Photos and videos</span>
+              <span class="permission-risk moderate">Moderate sensitivity</span>
+            </summary>
+            <p>
+              Allows an app to access selected or broader collections of photos
+              and videos, depending on Android version and access method.
+            </p>
+            <p>
+              <strong>Privacy consideration:</strong> Personal images can
+              contain faces, locations, and other private information.
+            </p>
+            <p>
+              <strong>Good practice:</strong> Prefer selecting individual images
+              when possible.
+            </p>
+            <div class="permission-app-list" data-permission="MEDIA">
+              <p class="permission-app-empty">Loading installed apps...</p>
+            </div>
+          </details>
+
+          <details class="permission-guide-item">
+            <summary>
+              <span>SMS and call logs</span>
+              <span class="permission-risk high">High sensitivity</span>
+            </summary>
+            <p>
+              Depending on the permission, an app may read messages or call
+              history.
+            </p>
+            <p>
+              <strong>Privacy consideration:</strong> These records can expose
+              private conversations, contacts, and communication patterns.
+            </p>
+            <p>
+              <strong>Good practice:</strong> Grant access only to apps with a
+              clear and necessary communication-related purpose.
+            </p>
+            <div class="permission-app-list" data-permission="SMS_CALL_LOG">
+              <p class="permission-app-empty">Loading installed apps...</p>
+            </div>
+          </details>
+
+          <details class="permission-guide-item">
+            <summary>
+              <span>Phone</span>
+              <span class="permission-risk moderate">Moderate sensitivity</span>
+            </summary>
+            <p>
+              Phone-related permissions can allow access to certain device and
+              call information or phone functions.
+            </p>
+            <p>
+              <strong>Privacy consideration:</strong> Some information can
+              reveal details about your device and communication activity.
+            </p>
+            <p>
+              <strong>Good practice:</strong> Check the exact permission being
+              requested rather than assuming all phone permissions do the same
+              thing.
+            </p>
+            <div class="permission-app-list" data-permission="READ_PHONE_STATE">
+              <p class="permission-app-empty">Loading installed apps...</p>
+            </div>
+          </details>
+
+          <details class="permission-guide-item">
+            <summary>
+              <span>Nearby devices</span>
+              <span class="permission-risk moderate">Moderate sensitivity</span>
+            </summary>
+            <p>
+              Allows an app to discover or communicate with nearby Bluetooth or
+              other supported devices.
+            </p>
+            <p>
+              <strong>Privacy consideration:</strong> Nearby-device access can
+              reveal information about connected or discoverable devices.
+            </p>
+            <p>
+              <strong>Good practice:</strong> Allow it only when the app needs
+              to connect to nearby hardware.
+            </p>
+
+            <div
+              class="permission-app-list"
+              data-permission="BLUETOOTH_CONNECT"
+            >
+              <p class="permission-app-empty">Loading installed apps...</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="privacy-guide-footer">
+          <h3>Review your app permissions</h3>
+          <p>
+            Android lets you review and change permissions in system settings.
+            The available controls and menu names vary by device and Android
+            version.
+          </p>
+          <p>
+            Open Settings → Privacy or Security and privacy → Permission
+            manager.
+          </p>
         </div>
       </section>
 
