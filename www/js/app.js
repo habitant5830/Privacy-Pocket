@@ -284,9 +284,13 @@ function getUsagePeriodLabel(period, date) {
 
   if (period === "week") {
     const start = new Date(date);
-    start.setDate(start.getDate() - 6);
+    start.setHours(0, 0, 0, 0);
+    start.setDate(start.getDate() - start.getDay());
 
-    return `${start.toLocaleDateString()} – ${date.toLocaleDateString()}`;
+    const end = new Date(start);
+    end.setDate(end.getDate() + 6);
+
+    return `${start.toLocaleDateString()} – ${end.toLocaleDateString()}`;
   }
 
   if (period === "month") {
@@ -351,6 +355,7 @@ async function loadAppUsageStats() {
     refreshUsageButton.disabled = false;
   }
 }
+
 function renderUsageChart(apps, total) {
   const colors = [
     "#8065a8",
@@ -454,7 +459,7 @@ function renderUsageHistoryChart(buckets) {
     1,
   );
 
-  buckets.forEach((bucket) => {
+  [...buckets].reverse().forEach((bucket) => {
     const column = document.createElement("div");
     column.className = "usage-history-column";
 
@@ -485,6 +490,7 @@ function renderUsageHistoryChart(buckets) {
     column.append(value, barTrack, label);
     usageHistoryChart.appendChild(column);
   });
+  usageHistoryChart.scrollLeft = 0;
 }
 
 let showAllUsageApps = false;
@@ -938,21 +944,6 @@ function updateUsagePeriodButtons() {
   });
 }
 
-[
-  [usageDayButton, "day"],
-  [usageWeekButton, "week"],
-  [usageMonthButton, "month"],
-  [usageSixMonthsButton, "sixMonths"],
-].forEach(([button, period]) => {
-  button.addEventListener("click", () => {
-    currentUsagePeriod = period;
-
-    updateUsagePeriodButtons();
-    updateUsageDateControls();
-    loadAppUsageStats();
-  });
-});
-
 function updateUsageDateControls() {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -960,20 +951,26 @@ function updateUsageDateControls() {
   usageSelectedDate.max = formatLocalUsageDate(today);
   usageSelectedDate.value = formatLocalUsageDate(currentUsageDate);
 
-  const sameMonth =
-    currentUsageDate.getFullYear() === today.getFullYear() &&
-    currentUsageDate.getMonth() === today.getMonth();
+  let periodEnd = new Date(currentUsageDate);
+  periodEnd.setHours(0, 0, 0, 0);
 
-  usageNextButton.disabled =
-    currentUsagePeriod === "day" || currentUsagePeriod === "week"
-      ? currentUsageDate >= today
-      : sameMonth;
+  if (currentUsagePeriod === "week") {
+    periodEnd.setDate(periodEnd.getDate() + (6 - periodEnd.getDay()));
+  } else if (currentUsagePeriod === "month") {
+    periodEnd.setMonth(periodEnd.getMonth() + 1, 0);
+  } else if (currentUsagePeriod === "sixMonths") {
+    periodEnd.setDate(1);
+    periodEnd.setMonth(periodEnd.getMonth() + 6, 0);
+  }
+
+  usageNextButton.disabled = periodEnd >= today;
 }
 
 function setUsageDate(date) {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
+  date = new Date(date);
   date.setHours(0, 0, 0, 0);
 
   if (date > today) {
@@ -1012,6 +1009,10 @@ function changeUsageDate(direction) {
 ].forEach(([button, period]) => {
   button.addEventListener("click", () => {
     currentUsagePeriod = period;
+
+    // Start each newly selected period at the latest date.
+    currentUsageDate = new Date();
+    currentUsageDate.setHours(0, 0, 0, 0);
 
     updateUsagePeriodButtons();
     updateUsageDateControls();

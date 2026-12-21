@@ -341,7 +341,6 @@ private void saveInventoryFileResult(
         }
     }
 
-    
 @PluginMethod
 public void getAppUsageStats(PluginCall call) {
     try {
@@ -378,31 +377,62 @@ public void getAppUsageStats(PluginCall call) {
         selected.set(Calendar.SECOND, 0);
         selected.set(Calendar.MILLISECOND, 0);
 
+        Calendar now = Calendar.getInstance();
+
         Calendar rangeStart = (Calendar) selected.clone();
         Calendar rangeEnd = (Calendar) selected.clone();
 
         int bucketCount;
-        int interval;
 
         if (period.equals("day")) {
             bucketCount = 1;
-            interval = UsageStatsManager.INTERVAL_DAILY;
+            rangeEnd.add(Calendar.DAY_OF_YEAR, 1);
 
         } else if (period.equals("week")) {
-            rangeStart.add(Calendar.DAY_OF_YEAR, -6);
+            rangeStart.add(
+                Calendar.DAY_OF_YEAR,
+                -(rangeStart.get(Calendar.DAY_OF_WEEK) - Calendar.SUNDAY)
+            );
+
+            rangeEnd = (Calendar) rangeStart.clone();
+            rangeEnd.add(Calendar.DAY_OF_YEAR, 7);
+
             bucketCount = 7;
-            interval = UsageStatsManager.INTERVAL_DAILY;
 
         } else if (period.equals("month")) {
             rangeStart.set(Calendar.DAY_OF_MONTH, 1);
-            bucketCount = selected.getActualMaximum(Calendar.DAY_OF_MONTH);
-            interval = UsageStatsManager.INTERVAL_DAILY;
+
+            rangeEnd = (Calendar) rangeStart.clone();
+            rangeEnd.add(Calendar.MONTH, 1);
+
+            Calendar cursor = (Calendar) rangeStart.clone();
+            bucketCount = 0;
+
+            while (cursor.before(rangeEnd)) {
+                Calendar next = (Calendar) cursor.clone();
+
+                int daysUntilSaturday =
+                    Calendar.SATURDAY - cursor.get(Calendar.DAY_OF_WEEK);
+
+                next.add(Calendar.DAY_OF_YEAR, daysUntilSaturday + 1);
+
+                if (next.after(rangeEnd)) {
+                    next = (Calendar) rangeEnd.clone();
+                }
+
+                cursor = next;
+                bucketCount++;
+            }
 
         } else {
             rangeStart.set(Calendar.DAY_OF_MONTH, 1);
             rangeStart.add(Calendar.MONTH, -5);
+
+            rangeEnd = (Calendar) selected.clone();
+            rangeEnd.set(Calendar.DAY_OF_MONTH, 1);
+            rangeEnd.add(Calendar.MONTH, 1);
+
             bucketCount = 6;
-            interval = UsageStatsManager.INTERVAL_DAILY;
         }
 
         UsageStatsManager manager =
@@ -417,88 +447,123 @@ public void getAppUsageStats(PluginCall call) {
 
         boolean hasData = false;
 
-        for (int i = 0; i < bucketCount; i++) {
-            Calendar bucketStart = (Calendar) rangeStart.clone();
-            Calendar bucketEnd = (Calendar) rangeStart.clone();
+        Calendar bucketStart = (Calendar) rangeStart.clone();
 
-            if (period.equals("sixMonths")) {
-                bucketStart.add(Calendar.MONTH, i);
-                bucketEnd.add(Calendar.MONTH, i);
-                bucketEnd.add(Calendar.MONTH, 1);
-            } else {
-                bucketStart.add(Calendar.DAY_OF_YEAR, i);
-                bucketEnd.add(Calendar.DAY_OF_YEAR, i);
+        for (int i = 0; i < bucketCount; i++) {
+            if (bucketStart.getTimeInMillis() > now.getTimeInMillis()) {
+                break;
+            }
+
+            Calendar bucketEnd = (Calendar) bucketStart.clone();
+
+            if (period.equals("day") || period.equals("week")) {
                 bucketEnd.add(Calendar.DAY_OF_YEAR, 1);
+
+            } else if (period.equals("month")) {
+                int daysUntilSaturday =
+                    Calendar.SATURDAY -
+                    bucketStart.get(Calendar.DAY_OF_WEEK);
+
+                bucketEnd.add(
+                    Calendar.DAY_OF_YEAR,
+                    daysUntilSaturday + 1
+                );
+
+                if (bucketEnd.after(rangeEnd)) {
+                    bucketEnd = (Calendar) rangeEnd.clone();
+                }
+
+            } else {
+                bucketEnd.add(Calendar.MONTH, 1);
             }
 
             long startTime = bucketStart.getTimeInMillis();
-            long endTime = Math.min(
-                bucketEnd.getTimeInMillis(),
-                System.currentTimeMillis()
-            );
+            long bucketEndTime = bucketEnd.getTimeInMillis();
 
-            if (startTime >= endTime) {
-                continue;
-            }
+            long endTime = Math.min(
+                bucketEndTime,
+                now.getTimeInMillis()
+            );
 
             Map<String, Long> bucketUsage = new HashMap<>();
             int recordCount = 0;
 
-            Calendar queryDay = (Calendar) bucketStart.clone();
+            if (startTime < endTime) {
+                Calendar queryDay = (Calendar) bucketStart.clone();
 
-            while (queryDay.getTimeInMillis() < endTime) {
-                Calendar queryEnd = (Calendar) queryDay.clone();
-                queryEnd.add(Calendar.DAY_OF_YEAR, 1);
+                while (queryDay.getTimeInMillis() < endTime) {
+                    Calendar queryEnd = (Calendar) queryDay.clone();
+                    queryEnd.add(Calendar.DAY_OF_YEAR, 1);
 
-                long queryStartTime = queryDay.getTimeInMillis();
-                long queryEndTime = Math.min(
-                    queryEnd.getTimeInMillis(),
-                    endTime
-                );
+                    long queryStartTime = queryDay.getTimeInMillis();
+                    long queryEndTime = Math.min(
+                        queryEnd.getTimeInMillis(),
+                        endTime
+                    );
 
-                List<UsageStats> statsList = manager.queryUsageStats(
-                    UsageStatsManager.INTERVAL_DAILY,
-                    queryStartTime,
-                    queryEndTime
-                );
+                    List<UsageStats> statsList =
+                        manager.queryUsageStats(
+                            UsageStatsManager.INTERVAL_DAILY,
+                            queryStartTime,
+                            queryEndTime
+                        );
 
-                if (statsList != null) {
-                    recordCount += statsList.size();
+                    if (statsList != null) {
+                        recordCount += statsList.size();
 
-                    for (UsageStats stats : statsList) {
-                        long usageTime = stats.getTotalTimeInForeground();
+                        for (UsageStats stats : statsList) {
+                            long usageTime =
+                                stats.getTotalTimeInForeground();
 
-                        if (usageTime > 0) {
-                            bucketUsage.merge(
-                                stats.getPackageName(),
-                                usageTime,
-                                Long::sum
-                            );
+                            if (usageTime > 0) {
+                                bucketUsage.merge(
+                                    stats.getPackageName(),
+                                    usageTime,
+                                    Long::sum
+                                );
+                            }
                         }
                     }
-                }
 
-                queryDay.add(Calendar.DAY_OF_YEAR, 1);
+                    queryDay.add(Calendar.DAY_OF_YEAR, 1);
+                }
             }
 
             boolean bucketHasData = !bucketUsage.isEmpty();
             hasData = hasData || bucketHasData;
 
             JSObject bucket = new JSObject();
+
             bucket.put("startTime", startTime);
-            bucket.put("endTime", endTime);
+            bucket.put("endTime", bucketEndTime);
 
-            String labelFormat = period.equals("sixMonths")
-                ? "MMM yyyy"
-                : "MMM d";
+            String label;
 
-            bucket.put(
-                "label",
-                new java.text.SimpleDateFormat(
-                    labelFormat,
+            if (period.equals("sixMonths")) {
+                label = new SimpleDateFormat(
+                    "MMM yyyy",
                     Locale.getDefault()
-                ).format(bucketStart.getTime())
-            );
+                ).format(bucketStart.getTime());
+
+            } else if (period.equals("month")) {
+                Calendar labelEnd = (Calendar) bucketEnd.clone();
+                labelEnd.add(Calendar.DAY_OF_YEAR, -1);
+
+                SimpleDateFormat labelFormat =
+                    new SimpleDateFormat("d", Locale.getDefault());
+
+                label = labelFormat.format(bucketStart.getTime())
+                    + "–"
+                    + labelFormat.format(labelEnd.getTime());
+
+            } else {
+                label = new SimpleDateFormat(
+                    "MMM d",
+                    Locale.getDefault()
+                ).format(bucketStart.getTime());
+            }
+
+            bucket.put("label", label);
 
             long bucketTotal = 0;
 
@@ -518,12 +583,14 @@ public void getAppUsageStats(PluginCall call) {
             android.util.Log.d(
                 "PPUsage",
                 period
-                    + " | " + bucket.getString("label")
+                    + " | " + label
                     + " | records=" + recordCount
                     + " | totalMs=" + bucketTotal
             );
 
             buckets.put(bucket);
+
+            bucketStart = (Calendar) bucketEnd.clone();
         }
 
         JSArray apps = new JSArray();
@@ -535,10 +602,12 @@ public void getAppUsageStats(PluginCall call) {
                     pm.getApplicationInfo(entry.getKey(), 0);
 
                 JSObject app = new JSObject();
+
                 app.put(
                     "appName",
                     pm.getApplicationLabel(appInfo).toString()
                 );
+
                 app.put("packageName", entry.getKey());
                 app.put("usageTimeMs", entry.getValue());
 
@@ -551,16 +620,19 @@ public void getAppUsageStats(PluginCall call) {
         }
 
         JSObject response = new JSObject();
+
         response.put("period", period);
         response.put("totalUsageMs", totalUsage);
         response.put("apps", apps);
         response.put("buckets", buckets);
+
         response.put(
             "hourlyBuckets",
             period.equals("day")
                 ? buildHourlyUsageBuckets(manager, selected)
                 : new JSArray()
         );
+
         response.put("hasData", hasData);
 
         android.util.Log.d(
@@ -575,6 +647,7 @@ public void getAppUsageStats(PluginCall call) {
     }
 }
 
+
 private JSArray buildHourlyUsageBuckets(
     UsageStatsManager manager,
     Calendar selected
@@ -588,13 +661,23 @@ private JSArray buildHourlyUsageBuckets(
     dayStart.set(Calendar.SECOND, 0);
     dayStart.set(Calendar.MILLISECOND, 0);
 
+    Calendar now = Calendar.getInstance();
+
+    boolean isToday =
+        dayStart.get(Calendar.YEAR) == now.get(Calendar.YEAR) &&
+        dayStart.get(Calendar.DAY_OF_YEAR) == now.get(Calendar.DAY_OF_YEAR);
+
+    int bucketCount = isToday
+        ? now.get(Calendar.HOUR_OF_DAY) + 1
+        : 24;
+
     Calendar dayEnd = (Calendar) dayStart.clone();
     dayEnd.add(Calendar.DAY_OF_YEAR, 1);
 
     long startTime = dayStart.getTimeInMillis();
     long endTime = Math.min(
         dayEnd.getTimeInMillis(),
-        System.currentTimeMillis()
+        now.getTimeInMillis()
     );
 
     Map<String, Integer> activeCounts = new HashMap<>();
@@ -666,18 +749,20 @@ private JSArray buildHourlyUsageBuckets(
     SimpleDateFormat hourFormat =
         new SimpleDateFormat("h a", Locale.getDefault());
 
-    for (int hour = 0; hour < 24; hour++) {
+    for (int hour = 0; hour < bucketCount; hour++) {
         Calendar hourStart = (Calendar) dayStart.clone();
         hourStart.add(Calendar.HOUR_OF_DAY, hour);
-
-        JSObject bucket = new JSObject();
-
-        bucket.put("startTime", hourStart.getTimeInMillis());
 
         Calendar hourEnd = (Calendar) hourStart.clone();
         hourEnd.add(Calendar.HOUR_OF_DAY, 1);
 
-        bucket.put("endTime", hourEnd.getTimeInMillis());
+        JSObject bucket = new JSObject();
+
+        bucket.put("startTime", hourStart.getTimeInMillis());
+        bucket.put(
+            "endTime",
+            Math.min(hourEnd.getTimeInMillis(), endTime)
+        );
 
         String label = hourFormat.format(hourStart.getTime())
             .toLowerCase(Locale.getDefault())
@@ -692,6 +777,7 @@ private JSArray buildHourlyUsageBuckets(
 
     return buckets;
 }
+
 
 private void addUsageInterval(
     long[] hourlyUsage,
