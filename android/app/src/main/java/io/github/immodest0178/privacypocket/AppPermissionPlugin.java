@@ -37,8 +37,23 @@ import android.content.Context;
 
 import java.util.Calendar;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+import android.app.usage.UsageEvents;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.util.UUID;
+
 import java.util.HashMap;
 import java.util.Map;
+
+import android.content.SharedPreferences;
+
+import android.provider.Settings;
+import android.content.ComponentName;
 
 @CapacitorPlugin
 public class AppPermissionPlugin extends Plugin {
@@ -167,30 +182,71 @@ public class AppPermissionPlugin extends Plugin {
     }
 
     @PluginMethod
-    public void saveInventoryFile(PluginCall call) {
-        String fileName = call.getString("fileName");
-        String mimeType = call.getString("mimeType");
+public void prepareInventoryFile(PluginCall call) {
+    String content = call.getString("content");
 
-        if (fileName == null || mimeType == null) {
-            call.reject("Missing file information");
-            return;
-        }
-
-        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
-        intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType(mimeType);
-        intent.putExtra(Intent.EXTRA_TITLE, fileName);
-
-        startActivityForResult(call, intent, "saveInventoryFileResult");
+    if (content == null) {
+        call.reject("No export content provided");
+        return;
     }
 
-    @ActivityCallback
-    private void saveInventoryFileResult(
-        PluginCall call,
-        ActivityResult result
-    ) {
-        if (call == null) return;
+    File tempFile = null;
 
+    try {
+        String fileName = "inventory-" + UUID.randomUUID() + ".tmp";
+        tempFile = new File(getContext().getCacheDir(), fileName);
+
+        try (FileOutputStream output = new FileOutputStream(tempFile)) {
+            output.write(
+                content.getBytes(java.nio.charset.StandardCharsets.UTF_8)
+            );
+        }
+
+        JSObject response = new JSObject();
+        response.put("tempFileName", fileName);
+        call.resolve(response);
+
+    } catch (Exception e) {
+        if (tempFile != null) {
+            tempFile.delete();
+        }
+
+        call.reject("Unable to prepare inventory file", e);
+    }
+}
+
+@PluginMethod
+public void saveInventoryFile(PluginCall call) {
+    String fileName = call.getString("fileName");
+    String mimeType = call.getString("mimeType");
+    String tempFileName = call.getString("tempFileName");
+
+    if (fileName == null || mimeType == null || tempFileName == null) {
+        call.reject("Missing file information");
+        return;
+    }
+
+    Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+    intent.addCategory(Intent.CATEGORY_OPENABLE);
+    intent.setType(mimeType);
+    intent.putExtra(Intent.EXTRA_TITLE, fileName);
+
+    startActivityForResult(call, intent, "saveInventoryFileResult");
+}
+
+@ActivityCallback
+private void saveInventoryFileResult(
+    PluginCall call,
+    ActivityResult result
+) {
+    if (call == null) return;
+
+    String tempFileName = call.getString("tempFileName");
+    File tempFile = tempFileName == null
+        ? null
+        : new File(getContext().getCacheDir(), tempFileName);
+
+    try {
         if (result == null ||
             result.getResultCode() != android.app.Activity.RESULT_OK) {
             call.reject("File saving cancelled");
@@ -204,37 +260,44 @@ public class AppPermissionPlugin extends Plugin {
             return;
         }
 
+        if (tempFile == null || !tempFile.isFile()) {
+            call.reject("Temporary export file not found");
+            return;
+        }
+
         Uri uri = data.getData();
 
-        try {
-            String content = call.getString("content");
-
-            if (content == null) {
-                call.reject("No export content provided");
-                return;
-            }
-
-            try (OutputStream output = getContext()
+        try (
+            FileInputStream input = new FileInputStream(tempFile);
+            OutputStream output = getContext()
                 .getContentResolver()
-                .openOutputStream(uri)) {
-
-                if (output == null) {
-                    throw new Exception("Unable to open destination file");
-                }
-
-                output.write(
-                    content.getBytes(java.nio.charset.StandardCharsets.UTF_8)
-                );
+                .openOutputStream(uri)
+        ) {
+            if (output == null) {
+                throw new Exception("Unable to open destination file");
             }
 
-            JSObject response = new JSObject();
-            response.put("saved", true);
-            call.resolve(response);
+            byte[] buffer = new byte[8192];
+            int bytesRead;
 
-        } catch (Exception e) {
-            call.reject("Unable to save inventory file", e);
+            while ((bytesRead = input.read(buffer)) != -1) {
+                output.write(buffer, 0, bytesRead);
+            }
+        }
+
+        JSObject response = new JSObject();
+        response.put("saved", true);
+        call.resolve(response);
+
+    } catch (Exception e) {
+        call.reject("Unable to save inventory file", e);
+
+    } finally {
+        if (tempFile != null && tempFile.exists()) {
+            tempFile.delete();
         }
     }
+}
 
     @PluginMethod
     public void getUsageAccessStatus(PluginCall call) {
@@ -278,88 +341,389 @@ public class AppPermissionPlugin extends Plugin {
         }
     }
 
-    @PluginMethod
-    public void getAppUsageStats(PluginCall call) {
-        try {
-            Integer requestedDays = call.getInt("days");
-            int days = (requestedDays != null && requestedDays == 7) ? 7 : 1;
+    
+@PluginMethod
+public void getAppUsageStats(PluginCall call) {
+    try {
+        String period = call.getString("period", "day");
+        String selectedDate = call.getString("date");
 
-            UsageStatsManager usageStatsManager =
-                (UsageStatsManager) getContext().getSystemService(
-                    Context.USAGE_STATS_SERVICE
-                );
+        if (!period.equals("day") &&
+            !period.equals("week") &&
+            !period.equals("month") &&
+            !period.equals("sixMonths")) {
+            call.reject("Invalid usage period");
+            return;
+        }
 
-            Calendar calendar = Calendar.getInstance();
-            long endTime = calendar.getTimeInMillis();
+        Calendar selected = Calendar.getInstance();
 
-            calendar.set(Calendar.HOUR_OF_DAY, 0);
-            calendar.set(Calendar.MINUTE, 0);
-            calendar.set(Calendar.SECOND, 0);
-            calendar.set(Calendar.MILLISECOND, 0);
-            calendar.add(Calendar.DAY_OF_YEAR, -(days - 1));
+        if (selectedDate != null && !selectedDate.isEmpty()) {
+            SimpleDateFormat dateFormat =
+                new SimpleDateFormat("yyyy-MM-dd", Locale.US);
+            dateFormat.setLenient(false);
 
-            long startTime = calendar.getTimeInMillis();
+            Date parsedDate = dateFormat.parse(selectedDate);
 
-            List<UsageStats> usageStats = usageStatsManager.queryUsageStats(
-                UsageStatsManager.INTERVAL_DAILY,
-                startTime,
-                endTime
+            if (parsedDate == null) {
+                call.reject("Invalid date");
+                return;
+            }
+
+            selected.setTime(parsedDate);
+        }
+
+        selected.set(Calendar.HOUR_OF_DAY, 0);
+        selected.set(Calendar.MINUTE, 0);
+        selected.set(Calendar.SECOND, 0);
+        selected.set(Calendar.MILLISECOND, 0);
+
+        Calendar rangeStart = (Calendar) selected.clone();
+        Calendar rangeEnd = (Calendar) selected.clone();
+
+        int bucketCount;
+        int interval;
+
+        if (period.equals("day")) {
+            bucketCount = 1;
+            interval = UsageStatsManager.INTERVAL_DAILY;
+
+        } else if (period.equals("week")) {
+            rangeStart.add(Calendar.DAY_OF_YEAR, -6);
+            bucketCount = 7;
+            interval = UsageStatsManager.INTERVAL_DAILY;
+
+        } else if (period.equals("month")) {
+            rangeStart.set(Calendar.DAY_OF_MONTH, 1);
+            bucketCount = selected.getActualMaximum(Calendar.DAY_OF_MONTH);
+            interval = UsageStatsManager.INTERVAL_DAILY;
+
+        } else {
+            rangeStart.set(Calendar.DAY_OF_MONTH, 1);
+            rangeStart.add(Calendar.MONTH, -5);
+            bucketCount = 6;
+            interval = UsageStatsManager.INTERVAL_DAILY;
+        }
+
+        UsageStatsManager manager =
+            (UsageStatsManager) getContext().getSystemService(
+                Context.USAGE_STATS_SERVICE
             );
 
-            Map<String, Long> usageByPackage = new HashMap<>();
+        PackageManager pm = getContext().getPackageManager();
 
-            if (usageStats != null) {
-                for (UsageStats stats : usageStats) {
-                    String packageName = stats.getPackageName();
+        Map<String, Long> overallUsage = new HashMap<>();
+        JSArray buckets = new JSArray();
 
-                    long usageTime = stats.getTotalTimeInForeground();
+        boolean hasData = false;
 
-                    if (usageTime > 0) {
-                        usageByPackage.merge(
-                            packageName,
-                            usageTime,
-                            Long::sum
-                        );
+        for (int i = 0; i < bucketCount; i++) {
+            Calendar bucketStart = (Calendar) rangeStart.clone();
+            Calendar bucketEnd = (Calendar) rangeStart.clone();
+
+            if (period.equals("sixMonths")) {
+                bucketStart.add(Calendar.MONTH, i);
+                bucketEnd.add(Calendar.MONTH, i);
+                bucketEnd.add(Calendar.MONTH, 1);
+            } else {
+                bucketStart.add(Calendar.DAY_OF_YEAR, i);
+                bucketEnd.add(Calendar.DAY_OF_YEAR, i);
+                bucketEnd.add(Calendar.DAY_OF_YEAR, 1);
+            }
+
+            long startTime = bucketStart.getTimeInMillis();
+            long endTime = Math.min(
+                bucketEnd.getTimeInMillis(),
+                System.currentTimeMillis()
+            );
+
+            if (startTime >= endTime) {
+                continue;
+            }
+
+            Map<String, Long> bucketUsage = new HashMap<>();
+            int recordCount = 0;
+
+            Calendar queryDay = (Calendar) bucketStart.clone();
+
+            while (queryDay.getTimeInMillis() < endTime) {
+                Calendar queryEnd = (Calendar) queryDay.clone();
+                queryEnd.add(Calendar.DAY_OF_YEAR, 1);
+
+                long queryStartTime = queryDay.getTimeInMillis();
+                long queryEndTime = Math.min(
+                    queryEnd.getTimeInMillis(),
+                    endTime
+                );
+
+                List<UsageStats> statsList = manager.queryUsageStats(
+                    UsageStatsManager.INTERVAL_DAILY,
+                    queryStartTime,
+                    queryEndTime
+                );
+
+                if (statsList != null) {
+                    recordCount += statsList.size();
+
+                    for (UsageStats stats : statsList) {
+                        long usageTime = stats.getTotalTimeInForeground();
+
+                        if (usageTime > 0) {
+                            bucketUsage.merge(
+                                stats.getPackageName(),
+                                usageTime,
+                                Long::sum
+                            );
+                        }
                     }
                 }
+
+                queryDay.add(Calendar.DAY_OF_YEAR, 1);
             }
 
-            PackageManager pm = getContext().getPackageManager();
-            JSArray apps = new JSArray();
-            long totalUsage = 0;
+            boolean bucketHasData = !bucketUsage.isEmpty();
+            hasData = hasData || bucketHasData;
 
-            for (Map.Entry<String, Long> entry : usageByPackage.entrySet()) {
-                try {
-                    ApplicationInfo appInfo =
-                        pm.getApplicationInfo(entry.getKey(), 0);
+            JSObject bucket = new JSObject();
+            bucket.put("startTime", startTime);
+            bucket.put("endTime", endTime);
 
-                    JSObject app = new JSObject();
-                    app.put(
-                        "appName",
-                        pm.getApplicationLabel(appInfo).toString()
-                    );
-                    app.put("packageName", entry.getKey());
-                    app.put("usageTimeMs", entry.getValue());
+            String labelFormat = period.equals("sixMonths")
+                ? "MMM yyyy"
+                : "MMM d";
 
-                    apps.put(app);
-                    totalUsage += entry.getValue();
+            bucket.put(
+                "label",
+                new java.text.SimpleDateFormat(
+                    labelFormat,
+                    Locale.getDefault()
+                ).format(bucketStart.getTime())
+            );
 
-                } catch (PackageManager.NameNotFoundException ignored) {
-                    // Skip apps that are no longer installed.
+            long bucketTotal = 0;
+
+            for (Map.Entry<String, Long> entry : bucketUsage.entrySet()) {
+                bucketTotal += entry.getValue();
+
+                overallUsage.merge(
+                    entry.getKey(),
+                    entry.getValue(),
+                    Long::sum
+                );
+            }
+
+            bucket.put("totalUsageMs", bucketTotal);
+            bucket.put("hasData", bucketHasData);
+
+            android.util.Log.d(
+                "PPUsage",
+                period
+                    + " | " + bucket.getString("label")
+                    + " | records=" + recordCount
+                    + " | totalMs=" + bucketTotal
+            );
+
+            buckets.put(bucket);
+        }
+
+        JSArray apps = new JSArray();
+        long totalUsage = 0;
+
+        for (Map.Entry<String, Long> entry : overallUsage.entrySet()) {
+            try {
+                ApplicationInfo appInfo =
+                    pm.getApplicationInfo(entry.getKey(), 0);
+
+                JSObject app = new JSObject();
+                app.put(
+                    "appName",
+                    pm.getApplicationLabel(appInfo).toString()
+                );
+                app.put("packageName", entry.getKey());
+                app.put("usageTimeMs", entry.getValue());
+
+                apps.put(app);
+                totalUsage += entry.getValue();
+
+            } catch (PackageManager.NameNotFoundException ignored) {
+                // Skip apps that are no longer installed.
+            }
+        }
+
+        JSObject response = new JSObject();
+        response.put("period", period);
+        response.put("totalUsageMs", totalUsage);
+        response.put("apps", apps);
+        response.put("buckets", buckets);
+        response.put(
+            "hourlyBuckets",
+            period.equals("day")
+                ? buildHourlyUsageBuckets(manager, selected)
+                : new JSArray()
+        );
+        response.put("hasData", hasData);
+
+        android.util.Log.d(
+            "PPUsage",
+            period + " | FINAL TOTAL MS=" + totalUsage
+        );
+
+        call.resolve(response);
+
+    } catch (Exception e) {
+        call.reject("Unable to retrieve app usage statistics", e);
+    }
+}
+
+private JSArray buildHourlyUsageBuckets(
+    UsageStatsManager manager,
+    Calendar selected
+) {
+    JSArray buckets = new JSArray();
+    long[] hourlyUsage = new long[24];
+
+    Calendar dayStart = (Calendar) selected.clone();
+    dayStart.set(Calendar.HOUR_OF_DAY, 0);
+    dayStart.set(Calendar.MINUTE, 0);
+    dayStart.set(Calendar.SECOND, 0);
+    dayStart.set(Calendar.MILLISECOND, 0);
+
+    Calendar dayEnd = (Calendar) dayStart.clone();
+    dayEnd.add(Calendar.DAY_OF_YEAR, 1);
+
+    long startTime = dayStart.getTimeInMillis();
+    long endTime = Math.min(
+        dayEnd.getTimeInMillis(),
+        System.currentTimeMillis()
+    );
+
+    Map<String, Integer> activeCounts = new HashMap<>();
+    Map<String, Long> activeSince = new HashMap<>();
+
+    UsageEvents events = manager.queryEvents(startTime, endTime);
+
+    if (events != null) {
+        UsageEvents.Event event = new UsageEvents.Event();
+
+        while (events.hasNextEvent()) {
+            events.getNextEvent(event);
+
+            String packageName = event.getPackageName();
+            long eventTime = event.getTimeStamp();
+            int eventType = event.getEventType();
+
+            if (packageName == null) {
+                continue;
+            }
+
+            if (eventType == UsageEvents.Event.MOVE_TO_FOREGROUND) {
+                int count = activeCounts.getOrDefault(packageName, 0);
+
+                if (count == 0) {
+                    activeSince.put(packageName, eventTime);
+                }
+
+                activeCounts.put(packageName, count + 1);
+
+            } else if (
+                eventType == UsageEvents.Event.MOVE_TO_BACKGROUND
+            ) {
+                int count = activeCounts.getOrDefault(packageName, 0);
+
+                if (count <= 0) {
+                    continue;
+                }
+
+                count--;
+
+                if (count == 0) {
+                    Long sessionStart = activeSince.remove(packageName);
+
+                    if (sessionStart != null) {
+                        addUsageInterval(
+                            hourlyUsage,
+                            sessionStart,
+                            eventTime
+                        );
+                    }
+
+                    activeCounts.remove(packageName);
+                } else {
+                    activeCounts.put(packageName, count);
                 }
             }
-
-            JSObject response = new JSObject();
-            response.put("days", days);
-            response.put("totalUsageMs", totalUsage);
-            response.put("apps", apps);
-
-            call.resolve(response);
-
-        } catch (Exception e) {
-            call.reject("Unable to retrieve app usage statistics", e);
         }
     }
+
+    for (Map.Entry<String, Long> entry : activeSince.entrySet()) {
+        addUsageInterval(
+            hourlyUsage,
+            entry.getValue(),
+            endTime
+        );
+    }
+
+    SimpleDateFormat hourFormat =
+        new SimpleDateFormat("h a", Locale.getDefault());
+
+    for (int hour = 0; hour < 24; hour++) {
+        Calendar hourStart = (Calendar) dayStart.clone();
+        hourStart.add(Calendar.HOUR_OF_DAY, hour);
+
+        JSObject bucket = new JSObject();
+
+        bucket.put("startTime", hourStart.getTimeInMillis());
+
+        Calendar hourEnd = (Calendar) hourStart.clone();
+        hourEnd.add(Calendar.HOUR_OF_DAY, 1);
+
+        bucket.put("endTime", hourEnd.getTimeInMillis());
+
+        String label = hourFormat.format(hourStart.getTime())
+            .toLowerCase(Locale.getDefault())
+            .replace(" ", "");
+
+        bucket.put("label", label);
+        bucket.put("totalUsageMs", hourlyUsage[hour]);
+        bucket.put("hasData", hourlyUsage[hour] > 0);
+
+        buckets.put(bucket);
+    }
+
+    return buckets;
+}
+
+private void addUsageInterval(
+    long[] hourlyUsage,
+    long startTime,
+    long endTime
+) {
+    if (endTime <= startTime) {
+        return;
+    }
+
+    Calendar cursor = Calendar.getInstance();
+    cursor.setTimeInMillis(startTime);
+
+    while (cursor.getTimeInMillis() < endTime) {
+        int hour = cursor.get(Calendar.HOUR_OF_DAY);
+
+        Calendar nextHour = (Calendar) cursor.clone();
+        nextHour.set(Calendar.MINUTE, 0);
+        nextHour.set(Calendar.SECOND, 0);
+        nextHour.set(Calendar.MILLISECOND, 0);
+        nextHour.add(Calendar.HOUR_OF_DAY, 1);
+
+        long segmentEnd = Math.min(
+            nextHour.getTimeInMillis(),
+            endTime
+        );
+
+        hourlyUsage[hour] += segmentEnd - cursor.getTimeInMillis();
+
+        cursor.setTimeInMillis(segmentEnd);
+    }
+}
 
     public void getPermissionOverview(PluginCall call) {
         PackageManager pm = getContext().getPackageManager();
@@ -456,4 +820,85 @@ public class AppPermissionPlugin extends Plugin {
             call.reject("Unable to retrieve app permissions", e);
         }
     }
+
+@PluginMethod
+public void openAccessibilitySettings(PluginCall call) {
+    try {
+        Intent intent = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+
+        getContext().startActivity(intent);
+
+        call.resolve();
+
+    } catch (Exception e) {
+        call.reject("Unable to open Accessibility settings.", e);
+    }
+}
+
+@PluginMethod
+public void syncUsageLimits(PluginCall call) {
+    try {
+        JSObject limits = call.getObject("limits");
+
+        if (limits == null) {
+            call.reject("Usage limits are missing.");
+            return;
+        }
+
+        SharedPreferences preferences =
+            getContext().getSharedPreferences(
+                "privacy_pocket_usage",
+                Context.MODE_PRIVATE
+            );
+
+        boolean saved = preferences.edit()
+            .putString("usage_limits", limits.toString())
+            .commit();
+
+        if (!saved) {
+            call.reject("Unable to save usage limits.");
+            return;
+        }
+
+        call.resolve();
+
+    } catch (Exception e) {
+        call.reject("Unable to synchronize usage limits.", e);
+    }
+}
+
+@PluginMethod
+public void getAccessibilityServiceStatus(PluginCall call) {
+    try {
+        String enabledServices = Settings.Secure.getString(
+            getContext().getContentResolver(),
+            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+        );
+
+        String serviceName = new ComponentName(
+            getContext(),
+            AppUsageAccessibilityService.class
+        ).flattenToString();
+
+        boolean enabled = false;
+
+        if (enabledServices != null) {
+            for (String service : enabledServices.split(":")) {
+                if (service.equalsIgnoreCase(serviceName)) {
+                    enabled = true;
+                    break;
+                }
+            }
+        }
+
+        JSObject response = new JSObject();
+        response.put("enabled", enabled);
+
+        call.resolve(response);
+
+    } catch (Exception e) {
+        call.reject("Unable to check Accessibility service status.", e);
+    }
+}
 }

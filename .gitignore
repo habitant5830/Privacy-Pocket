@@ -24,3 +24,4 @@ key.properties
 # Release APK files
 *.apk
 
+launch-simulator.sh

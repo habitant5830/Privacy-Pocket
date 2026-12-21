@@ -1,15 +1,6 @@
 /* 1. Global foundation and themes */
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
 :root {
-  color-scheme: light;
-
-  /* Midnight Indigo — default */
+  color-scheme: light; /* Midnight Indigo — default */
   --background: #f4f0fa;
   --surface: #ffffff;
   --surface-hover: #eae3f5;
@@ -21,11 +12,14 @@
   --gold-text: #80652f;
   --border: #e5dded;
   --shadow: 0 6px 22px rgba(41, 35, 52, 0.06);
-
   --radius-card: 18px;
   --radius-control: 10px;
 }
-
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 :root[data-theme="ocean-breeze"] {
   --background: #eaf5f6;
   --surface: #ffffff;
@@ -39,7 +33,6 @@
   --border: #d5e6e7;
   --shadow: 0 6px 22px rgba(29, 48, 53, 0.06);
 }
-
 :root[data-theme="sage-garden"] {
   --background: #eff4e9;
   --surface: #ffffff;
@@ -53,7 +46,6 @@
   --border: #dde6d5;
   --shadow: 0 6px 22px rgba(41, 51, 38, 0.06);
 }
-
 :root[data-theme="terracotta"] {
   --background: #fbf0e9;
   --surface: #ffffff;
@@ -67,7 +59,6 @@
   --border: #ebddd3;
   --shadow: 0 6px 22px rgba(53, 41, 35, 0.06);
 }
-
 :root[data-theme="rose-quartz"] {
   --background: #faf0f5;
   --surface: #ffffff;
@@ -81,7 +72,6 @@
   --border: #eadce4;
   --shadow: 0 6px 22px rgba(52, 38, 48, 0.06);
 }
-
 :root[data-theme="arctic-sky"] {
   --background: #eff5fc;
   --surface: #ffffff;
@@ -95,7 +85,6 @@
   --border: #dce5f0;
   --shadow: 0 6px 22px rgba(32, 45, 62, 0.06);
 }
-
 :root[data-theme="amethyst-bloom"] {
   --background: #f3effa;
   --surface: #ffffff;
@@ -109,7 +98,6 @@
   --border: #e5dcef;
   --shadow: 0 6px 22px rgba(47, 39, 60, 0.06);
 }
-
 :root[data-theme="champagne"] {
   --background: #f5f1e8;
   --surface: #ffffff;
@@ -122,10 +110,7 @@
   --gold-text: #80652f;
   --border: #e8e0d1;
   --shadow: 0 6px 22px rgba(51, 47, 38, 0.06);
-}
-
-/* 2. Base page and layout */
-
+} /* 2. Base page and layout */
 body {
   min-height: 100vh;
   background: var(--background);
@@ -133,15 +118,11 @@ body {
   font-family: system-ui, sans-serif;
   line-height: 1.5;
 }
-
 main {
   max-width: 650px;
   margin: 0 auto;
   padding: 0 20px 30px;
-}
-
-/* 3. Header and branding */
-
+} /* 3. Header and branding */
 .app-header {
   display: flex;
   align-items: center;
@@ -151,13 +132,11 @@ main {
   margin: 0 auto;
   padding: 28px 22px;
 }
-
 .app-brand {
   display: flex;
   align-items: center;
   gap: 13px;
 }
-
 .app-logo {
   display: grid;
   place-items: center;
@@ -169,25 +148,21 @@ main {
   font-size: 25px;
   font-weight: 800;
 }
-
 .app-brand h1 {
   font-size: 22px;
   letter-spacing: -0.6px;
 }
-
 .app-brand p {
   margin-top: 3px;
   color: var(--muted);
   font-size: 13px;
 }
-
 .header-actions {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
 }
-
 .header-actions .about-button {
   display: flex;
   align-items: center;
@@ -196,13 +171,9 @@ main {
   height: 40px;
   padding: 0;
 }
-
 .header-actions .about-button svg {
   display: block;
-}
-
-/* 4. Welcome card and home tools */
-
+} /* 4. Welcome card and home tools */
 .welcome {
   margin-bottom: 25px;
   padding: 27px 23px;
@@ -212,33 +183,28 @@ main {
   box-shadow: var(--shadow);
   color: var(--text);
 }
-
 .welcome-label {
   color: var(--accent-strong);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 1.5px;
 }
-
 .welcome h2 {
   margin: 12px 0 8px;
   color: var(--text);
   font-size: 24px;
   letter-spacing: -0.6px;
 }
-
 .welcome p {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.7;
 }
-
 .tools {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
-
 .tool-card {
   display: flex;
   flex-direction: column;
@@ -256,27 +222,22 @@ main {
   appearance: none;
   transition: background 0.2s, border-color 0.2s, transform 0.15s;
 }
-
 .tool-card:hover {
   background: var(--surface-hover);
   border-color: var(--accent-strong);
 }
-
 .tool-card:active {
   transform: scale(0.98);
 }
-
 .tool-card h3 {
   margin-bottom: 6px;
   font-size: 15px;
 }
-
 .tool-card p {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
 }
-
 .tool-icon {
   display: grid;
   place-items: center;
@@ -289,17 +250,13 @@ main {
   font-size: 21px;
   font-weight: 700;
 }
-
 .tool-arrow {
   margin-top: auto;
   padding-top: 14px;
   color: var(--accent-strong);
   font-size: 12px;
   font-weight: 600;
-}
-
-/* 5. Shared tool panels and form controls */
-
+} /* 5. Shared tool panels and form controls */
 .password-panel {
   margin: 25px auto 20px;
   padding: 24px 22px;
@@ -308,29 +265,24 @@ main {
   background: var(--surface);
   box-shadow: var(--shadow);
 }
-
 .password-panel h2 {
   margin-bottom: 8px;
   color: var(--text);
 }
-
 .password-panel > p {
   margin-bottom: 20px;
   color: var(--muted);
   font-size: 14px;
 }
-
 .password-panel > label {
   display: block;
   margin-bottom: 10px;
   color: var(--text);
 }
-
 input,
 textarea {
   font-family: inherit;
 }
-
 #passwordOutput,
 #hashInput,
 #hashOutput,
@@ -348,13 +300,11 @@ textarea {
   color: var(--text);
   font-size: 14px;
 }
-
 #passwordOutput {
   padding: 14px;
   margin-bottom: 12px;
   font-size: 15px;
 }
-
 #hashInput,
 #hashOutput,
 #base64Input,
@@ -365,54 +315,43 @@ textarea {
   resize: vertical;
   overflow-wrap: anywhere;
 }
-
 #hashOutput,
 #base64Output,
 #urlOutput {
   color: var(--text);
 }
-
 input::placeholder,
 textarea::placeholder {
   color: #858594;
   opacity: 1;
-}
-
-/* 6. Password generator and strength indicator */
-
+} /* 6. Password generator and strength indicator */
 #passwordLength {
   width: 100%;
   margin-bottom: 20px;
   accent-color: var(--accent-strong);
 }
-
 .options {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 15px;
   margin-bottom: 20px;
 }
-
 .options label {
   color: var(--text);
   font-size: 13px;
 }
-
 .options input {
   accent-color: var(--accent-strong);
 }
-
 .password-display {
   display: flex;
   align-items: stretch;
   gap: 8px;
 }
-
 .password-display #passwordOutput {
   flex: 1;
   min-width: 0;
 }
-
 #togglePassword {
   padding: 0 15px;
   margin-bottom: 12px;
@@ -422,11 +361,9 @@ textarea::placeholder {
   color: var(--text);
   cursor: pointer;
 }
-
 .strength-section {
   margin: 8px 0 18px;
 }
-
 .strength-heading {
   display: flex;
   justify-content: space-between;
@@ -435,12 +372,10 @@ textarea::placeholder {
   color: var(--text);
   font-size: 13px;
 }
-
 #strengthLabel {
   color: var(--accent-strong);
   font-weight: 700;
 }
-
 #strengthMeter {
   width: 100%;
   height: 9px;
@@ -451,33 +386,24 @@ textarea::placeholder {
   overflow: hidden;
   background: var(--surface-hover);
 }
-
 #strengthMeter::-webkit-progress-bar {
   border-radius: 20px;
   background: var(--surface-hover);
 }
-
 #strengthMeter::-webkit-progress-value {
   border-radius: 20px;
   background: var(--accent-strong);
   transition: width 0.3s ease;
 }
-
 #strengthMeter::-moz-progress-bar {
   border-radius: 20px;
   background: var(--accent-strong);
 }
-
 #strengthDetails {
   margin-top: 5px;
   color: var(--muted);
   font-size: 12px;
-}
-
-/* 7. Shared buttons */
-
-/* Universal button foundation */
-
+} /* 7. Shared buttons */ /* Universal button foundation */
 button {
   padding: 12px 16px;
   border: 1px solid var(--border);
@@ -491,45 +417,33 @@ button {
   transition: background-color 0.2s ease, border-color 0.2s ease,
     transform 0.15s ease, opacity 0.2s ease;
 }
-
 button:hover {
   background: var(--accent);
 }
-
 button:active {
   transform: scale(0.98);
 }
-
 button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
   transform: none;
-}
-
-/* Button variations */
-
+} /* Button variations */
 .button-primary {
   border-color: var(--accent-strong);
   background: var(--accent-strong);
   color: #ffffff;
 }
-
 .button-primary:hover {
   opacity: 0.88;
 }
-
 .button-danger {
   border-color: #c75b5b;
   background: #c75b5b;
   color: #ffffff;
 }
-
 .button-danger:hover {
   opacity: 0.88;
-}
-
-/* Shared button spacing */
-
+} /* Shared button spacing */
 #generateButton,
 #hashButton,
 #encodeButton,
@@ -554,7 +468,6 @@ button:disabled {
 .link-history-actions button {
   margin: 6px 0;
 }
-
 #generateButton,
 #hashButton,
 #encodeButton,
@@ -564,44 +477,57 @@ button:disabled {
 #grantUsageAccessButton,
 #refreshUsageButton {
   width: 100%;
-}
-
-/* Usage period selector buttons */
-
+} /* Usage period selector buttons */
 .usage-period-controls {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
   width: 100%;
-  margin: 20px 0;
+  margin: 20px 0 12px;
 }
-
-#usageTodayButton,
-#usageWeekButton {
+.usage-period-controls button {
   width: 100%;
-  min-height: 46px;
+  min-height: 44px;
+  padding: 8px 4px;
 }
-
-#usageTodayButton:hover,
-#usageWeekButton:hover {
+.usage-period-controls button:hover {
   background: var(--accent);
 }
-
-#usageTodayButton[aria-pressed="true"],
-#usageWeekButton[aria-pressed="true"] {
+.usage-period-controls button[aria-pressed="true"] {
   border-color: var(--accent-strong);
   background: var(--accent);
   color: var(--text);
 }
-
+.usage-date-controls {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 46px;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.usage-date-controls button {
+  min-height: 44px;
+}
+.usage-date-controls input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+}
+.usage-date-controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 #grantUsageAccessButton,
 #refreshUsageButton {
   min-height: 46px;
   margin-top: 10px;
-}
-
-/* App Usage Insights — permission screen */
-
+} /* App Usage Insights — permission screen */
 #usagePermissionCard {
   margin: 24px 0;
   padding: 22px;
@@ -609,82 +535,64 @@ button:disabled {
   border-radius: var(--radius-card);
   background: var(--surface);
 }
-
 #usagePermissionCard h3 {
   margin: 0 0 12px;
   color: var(--text);
   font-size: 18px;
 }
-
 #usagePermissionCard > p {
   margin: 0 0 16px;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.6;
 }
-
 #grantUsageAccessButton,
 #refreshUsageButton {
   display: block;
   width: 100%;
   border-radius: var(--radius-control);
 }
-
 #usagePermissionMessage {
   margin: 12px 0 0;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.5;
 }
-
 #usagePermissionMessage:empty {
   display: none;
 }
-
 #usageDashboard {
   width: 100%;
 }
-
 #usageDashboard > .usage-period-controls {
   margin-top: 22px;
-}
-
-/* 8. Navigation and dedicated tool screens */
-
+} /* 8. Navigation and dedicated tool screens */
 .back-button,
 .about-button {
   padding: 9px 15px;
 }
-
 .back-button {
   display: inline-block;
   margin-bottom: 20px;
   font-size: 14px;
 }
-
 .back-button:hover,
 .about-button:hover {
   background: var(--surface-hover);
 }
-
 body.tool-open .app-header,
-body.tool-open .app-footer {
-  display: none;
-}
-
+body.tool-open .app-footer,
 body.tool-open .welcome,
 body.tool-open .tools,
 body.tool-open .privacy-overview-card {
   display: none;
 }
-
 body.tool-open main {
   width: 100%;
   max-width: 620px;
   margin: 0 auto;
   padding: 24px 22px 40px;
 }
-
 body.tool-open .password-panel {
   max-width: 720px;
   margin: 8px auto 20px;
@@ -694,14 +602,10 @@ body.tool-open .password-panel {
   background: var(--surface);
   box-shadow: var(--shadow);
 }
-
 body.tool-open .password-panel h2 {
   margin-bottom: 8px;
   font-size: 23px;
-}
-
-/* 9. About screen and update checker */
-
+} /* 9. About screen and update checker */
 .about-card {
   margin: 18px 0;
   padding: 19px;
@@ -710,31 +614,26 @@ body.tool-open .password-panel h2 {
   background: var(--surface);
   box-shadow: var(--shadow);
 }
-
 .about-card h3 {
   margin-bottom: 12px;
   color: var(--accent-strong);
   font-size: 15px;
 }
-
 .about-card p,
 .about-card li {
   color: var(--muted);
   font-size: 13px;
   line-height: 1.8;
 }
-
 .about-card ul {
   padding-left: 20px;
 }
-
 .creator-name {
   color: var(--accent-strong) !important;
   font-size: 28px !important;
   font-weight: 750;
   letter-spacing: 0.5px;
 }
-
 .about-note {
   margin-top: 25px;
   color: var(--gold-text);
@@ -742,39 +641,31 @@ body.tool-open .password-panel h2 {
   font-size: 13px;
   letter-spacing: 0.3px;
 }
-
 #check-updates-btn {
   width: 100%;
   margin-top: 12px;
   background: var(--accent);
   border-color: var(--accent);
 }
-
 #check-updates-btn:hover {
   background: var(--accent-secondary);
 }
-
 #check-updates-btn:disabled {
   opacity: 0.6;
   cursor: wait;
 }
-
 #update-status {
   margin-top: 14px;
   overflow-wrap: anywhere;
   text-align: center;
 }
-
 #update-status a {
   display: inline-block;
   margin-top: 8px;
   color: var(--accent-strong);
   font-weight: 600;
   text-decoration: underline;
-}
-
-/* 10. Privacy Overview */
-
+} /* 10. Privacy Overview */
 .privacy-overview-card {
   display: flex;
   align-items: center;
@@ -791,12 +682,10 @@ body.tool-open .password-panel h2 {
   cursor: pointer;
   transition: background 0.2s, border-color 0.2s;
 }
-
 .privacy-overview-card:hover {
   background: var(--surface-hover);
   border-color: var(--accent-strong);
 }
-
 .privacy-overview-icon {
   display: grid;
   place-items: center;
@@ -807,29 +696,24 @@ body.tool-open .password-panel h2 {
   background: var(--accent);
   font-size: 23px;
 }
-
 .privacy-overview-content {
   display: flex;
   flex: 1;
   flex-direction: column;
   gap: 4px;
 }
-
 .privacy-overview-content strong {
   font-size: 15px;
 }
-
 .privacy-overview-content span {
   color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
 }
-
 .privacy-overview-arrow {
   color: var(--accent-strong);
   font-size: 22px;
 }
-
 .privacy-guide-intro,
 .privacy-guide-footer {
   margin: 20px 0;
@@ -838,13 +722,11 @@ body.tool-open .password-panel h2 {
   border-radius: var(--radius-control);
   background: var(--background);
 }
-
 .privacy-guide-intro h3,
 .privacy-guide-footer h3 {
   margin-bottom: 8px;
   font-size: 15px;
 }
-
 .privacy-guide-intro p,
 .privacy-guide-footer p {
   margin: 0;
@@ -852,25 +734,21 @@ body.tool-open .password-panel h2 {
   font-size: 13px;
   line-height: 1.7;
 }
-
 .privacy-category-heading {
   margin: 26px 0 14px;
   font-size: 17px;
 }
-
 .permission-guide-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-
 .permission-guide-item {
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
   background: var(--background);
 }
-
 .permission-guide-item summary {
   display: flex;
   align-items: center;
@@ -883,11 +761,9 @@ body.tool-open .password-panel h2 {
   cursor: pointer;
   list-style: none;
 }
-
 .permission-guide-item summary::-webkit-details-marker {
   display: none;
 }
-
 .permission-guide-item summary::after {
   order: -1;
   margin-right: 2px;
@@ -895,20 +771,16 @@ body.tool-open .password-panel h2 {
   font-size: 19px;
   content: "+";
 }
-
 .permission-guide-item[open] summary::after {
   content: "−";
 }
-
 .permission-guide-item summary > span:first-child {
   order: 0;
 }
-
 .permission-guide-item summary > span:last-child {
   order: 1;
   margin-left: auto;
 }
-
 .permission-guide-item > p {
   margin: 0;
   padding: 0 15px 12px;
@@ -916,11 +788,9 @@ body.tool-open .password-panel h2 {
   font-size: 13px;
   line-height: 1.7;
 }
-
 .permission-guide-item > p:last-child {
   padding-bottom: 16px;
 }
-
 .permission-risk {
   flex-shrink: 0;
   padding: 4px 8px;
@@ -928,21 +798,17 @@ body.tool-open .password-panel h2 {
   font-size: 10px;
   font-weight: 600;
 }
-
 .permission-risk.high {
   background: #f3e5e1;
   color: #934c3d;
 }
-
 .permission-risk.moderate {
   background: var(--accent);
   color: var(--gold-text);
 }
-
 .privacy-guide-footer {
   margin-top: 26px;
 }
-
 .permission-app-list {
   margin: 0 15px 15px;
   padding: 10px;
@@ -950,14 +816,12 @@ body.tool-open .password-panel h2 {
   border-radius: var(--radius-control);
   background: var(--surface);
 }
-
 .permission-app-empty {
   margin: 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
 }
-
 .permission-app-entry {
   display: flex;
   align-items: center;
@@ -967,26 +831,20 @@ body.tool-open .password-panel h2 {
   border-bottom: 1px solid var(--border);
   font-size: 12px;
 }
-
 .permission-app-entry:last-child {
   border-bottom: none;
 }
-
 .permission-app-entry > span:first-child {
   min-width: 0;
   overflow-wrap: anywhere;
   color: var(--text);
   font-weight: 500;
 }
-
 .permission-app-status {
   flex-shrink: 0;
   color: var(--muted);
   font-size: 11px;
-}
-
-/* 11. App Inventory */
-
+} /* 11. App Inventory */
 .app-inventory-filter {
   display: flex !important;
   align-items: center;
@@ -999,13 +857,11 @@ body.tool-open .password-panel h2 {
   color: var(--text);
   font-size: 14px;
 }
-
 .app-inventory-filter input {
   width: 18px;
   height: 18px;
   accent-color: var(--accent-strong);
 }
-
 .app-inventory-details {
   margin-top: 12px;
   overflow: hidden;
@@ -1013,7 +869,6 @@ body.tool-open .password-panel h2 {
   border-radius: var(--radius-control);
   background: var(--background);
 }
-
 .app-inventory-details summary {
   padding: 15px;
   color: var(--text);
@@ -1022,17 +877,14 @@ body.tool-open .password-panel h2 {
   cursor: pointer;
   list-style-position: inside;
 }
-
 .app-inventory-details[open] summary {
   border-bottom: 1px solid var(--border);
 }
-
 #appInventoryList {
   max-height: 480px;
   overflow-y: auto;
   padding: 0 14px;
 }
-
 .app-inventory-entry {
   display: flex;
   align-items: center;
@@ -1040,11 +892,9 @@ body.tool-open .password-panel h2 {
   padding: 13px 0;
   border-bottom: 1px solid var(--border);
 }
-
 .app-inventory-entry:last-child {
   border-bottom: none;
 }
-
 .app-inventory-icon {
   flex: 0 0 42px;
   width: 42px;
@@ -1052,12 +902,10 @@ body.tool-open .password-panel h2 {
   object-fit: contain;
   border-radius: 10px;
 }
-
 .app-inventory-app-info {
   min-width: 0;
   flex: 1;
 }
-
 .app-inventory-app-info strong {
   display: block;
   margin-bottom: 4px;
@@ -1065,14 +913,12 @@ body.tool-open .password-panel h2 {
   font-size: 14px;
   overflow-wrap: anywhere;
 }
-
 .app-inventory-app-info p {
   margin: 3px 0;
   color: var(--muted);
   font-size: 11px;
   overflow-wrap: anywhere;
 }
-
 #appInventoryExport {
   margin-top: 22px;
   padding: 16px;
@@ -1080,56 +926,107 @@ body.tool-open .password-panel h2 {
   border-radius: var(--radius-control);
   background: var(--background);
 }
-
 #appInventoryExport h3 {
   margin-bottom: 12px;
   color: var(--text);
   font-size: 15px;
 }
-
 #appInventoryExport button {
   margin: 5px 5px 5px 0;
-}
-
-/* 12. App Usage Insights */
-
+} /* 12. App Usage Insights */
 .usage-summary-card,
 .usage-chart-card,
 .usage-apps-card,
-.usage-timer-card {
+.usage-timer-card,
+.usage-history-card {
   padding: 18px;
   margin: 16px 0;
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
   background: var(--background);
 }
-
+.usage-history-card h3 {
+  margin-bottom: 20px;
+  font-size: 16px;
+}
+#usageHistoryChart {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  min-height: 220px;
+  padding: 12px 4px 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+.usage-history-column {
+  display: flex;
+  flex: 0 0 var(--usage-column-width, 58px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  height: 210px;
+}
+.usage-history-value {
+  width: 100%;
+  min-height: 14px;
+  color: var(--muted);
+  font-size: 10px;
+  text-align: center;
+  white-space: nowrap;
+}
+.usage-history-bar-track {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 70%;
+  height: 145px;
+  border-radius: 5px;
+  background: var(--surface-hover);
+  overflow: hidden;
+}
+.usage-history-bar {
+  width: 100%;
+  min-height: 0;
+  border-radius: 5px 5px 0 0;
+  background: var(--accent-strong);
+  transition: height 0.25s ease;
+}
+.usage-history-bar-empty {
+  background: var(--border);
+}
+.usage-history-label {
+  width: 100%;
+  min-height: 14px;
+  color: var(--muted);
+  font-size: 10px;
+  text-align: center;
+  white-space: nowrap;
+}
 .usage-summary-card p {
   margin: 0;
   color: var(--muted);
   font-size: 13px;
 }
-
 .usage-summary-card h3 {
   margin: 8px 0;
   color: var(--accent-strong);
   font-size: 32px;
 }
-
 .usage-chart-card h3,
 .usage-apps-card h3,
 .usage-timer-card h3 {
   margin-bottom: 18px;
   font-size: 16px;
 }
-
 .usage-timer-card > p {
   margin: 0 0 18px;
   color: var(--muted);
   font-size: 14px;
   line-height: 1.5;
 }
-
 .usage-timer-form {
   display: grid;
   gap: 10px;
@@ -1142,9 +1039,11 @@ body.tool-open .password-panel h2 {
   font-weight: 600;
 }
 
-.usage-timer-form select,
-.usage-timer-form input {
+.usage-timer-form input,
+.usage-timer-form select {
+  box-sizing: border-box;
   width: 100%;
+  min-width: 0;
   min-height: 46px;
   padding: 12px;
   border: 1px solid var(--border);
@@ -1154,28 +1053,266 @@ body.tool-open .password-panel h2 {
   font: inherit;
 }
 
+.usage-timer-duration {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 125px;
+  gap: 8px;
+  min-width: 0;
+}
+
+.usage-timer-duration select {
+  cursor: pointer;
+}
+
+.usage-timer-duration select option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.usage-timer-form input:focus,
+.usage-timer-form select:focus {
+  outline: none;
+  border-color: var(--accent-strong);
+}
+
+@media (max-width: 380px) {
+  .usage-timer-duration {
+    grid-template-columns: minmax(0, 1fr) 110px;
+  }
+}
+
+.usage-unit-picker {
+  position: relative;
+  min-width: 0;
+}
+
+.usage-unit-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.usage-unit-button:focus-visible,
+.usage-unit-options button:focus-visible {
+  outline: 2px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.usage-unit-arrow {
+  color: var(--muted);
+}
+
+.usage-unit-options {
+  position: absolute;
+  z-index: 20;
+  right: 0;
+  bottom: calc(100% + 6px);
+  width: 100%;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+}
+
+.usage-unit-options[hidden] {
+  display: none;
+}
+
+.usage-unit-options button {
+  display: block;
+  width: 100%;
+  padding: 11px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.usage-unit-options button:hover,
+.usage-unit-options button[aria-selected="true"] {
+  background: var(--surface-hover);
+  color: var(--accent-strong);
+}
+.usage-app-picker {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+#usageTimerSearch {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+#usageTimerSearch::placeholder {
+  color: var(--muted);
+}
+#usageTimerSearch:focus {
+  outline: none;
+  border-color: var(--accent-strong);
+}
+.usage-app-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.usage-app-filter {
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.usage-app-filter:hover {
+  border-color: var(--accent-strong);
+  color: var(--text);
+}
+.usage-app-filter.active {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+  color: white;
+}
+.usage-app-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  max-height: 320px;
+  min-height: 90px;
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+.usage-app-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.usage-app-item:hover {
+  background: var(--surface-hover);
+}
+.usage-app-item.selected {
+  border-color: var(--accent-strong);
+  background: var(--surface-hover);
+}
+.usage-app-icon {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: 9px;
+}
+.usage-app-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.usage-app-name {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.usage-app-package {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.usage-app-type {
+  flex: 0 0 auto;
+  padding: 4px 7px;
+  border-radius: 5px;
+  background: var(--surface-hover);
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+}
+.usage-app-empty {
+  margin: auto;
+  padding: 18px 10px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+.usage-app-selected {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-hover);
+  color: var(--muted);
+  font-size: 12px;
+}
 #addUsageTimerButton,
 .usage-apps-toggle {
   width: 100%;
   min-height: 46px;
 }
-
 #addUsageTimerButton {
   margin-top: 8px;
 }
-
 #addUsageTimerButton:hover,
 .usage-apps-toggle:hover {
   opacity: 0.85;
 }
-
+#cancelUsageTimerEditButton {
+  min-height: 40px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
 #usageTimerMessage {
   margin: 10px 0;
   color: var(--muted);
   font-size: 13px;
 }
-
 .usage-timer-entry {
+  min-width: 0;
   padding: 16px 0;
   border-bottom: 1px solid var(--border);
 }
@@ -1185,29 +1322,113 @@ body.tool-open .password-panel h2 {
 }
 
 .usage-timer-entry h4 {
+  min-width: 0;
   margin-bottom: 8px;
+  overflow-wrap: anywhere;
   color: var(--text);
   font-size: 15px;
+  line-height: 1.45;
 }
 
 .usage-timer-entry p {
+  min-width: 0;
   margin: 7px 0;
+  overflow-wrap: anywhere;
   color: var(--muted);
   font-size: 13px;
+  line-height: 1.5;
 }
 
 .usage-timer-entry progress {
+  display: block;
   width: 100%;
+  max-width: 100%;
   height: 8px;
   accent-color: var(--accent-strong);
 }
 
 .usage-timer-entry button {
+  max-width: 100%;
   margin-top: 8px;
   padding: 8px 12px;
   font-size: 13px;
 }
 
+.usage-timer-entry,
+.usage-timer-actions {
+  overflow-wrap: anywhere;
+}
+
+.usage-timer-actions {
+  min-width: 0;
+}
+.usage-timer-status {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 4px 9px;
+  border-radius: 5px;
+  background: var(--surface-hover);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.usage-timer-entry.status-warning .usage-timer-status {
+  color: #b7791f;
+}
+.usage-timer-entry.status-critical .usage-timer-status {
+  color: #c05621;
+}
+.usage-timer-entry.status-reached .usage-timer-status {
+  color: #c53030;
+}
+.usage-timer-entry.status-warning progress {
+  accent-color: #b7791f;
+}
+.usage-timer-entry.status-critical progress {
+  accent-color: #c05621;
+}
+.usage-timer-entry.status-reached progress {
+  accent-color: #c53030;
+}
+.usage-timer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.usage-timer-actions button {
+  margin-top: 0;
+}
+.usage-timer-actions .usage-timer-edit {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+}
+#enableUsageEnforcementButton[hidden] {
+  display: none !important;
+}
+
+#usageEnforcementStatus {
+  margin: 12px 0;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-hover);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+#usageEnforcementStatus.enabled {
+  border-color: #38a169;
+  color: #2f855a;
+}
+
+#usageEnforcementStatus.disabled {
+  border-color: #d69e2e;
+  color: #b7791f;
+}
 #usageChart {
   position: relative;
   display: grid;
@@ -1218,7 +1439,6 @@ body.tool-open .password-panel h2 {
   margin: 10px auto 22px;
   border-radius: 50%;
 }
-
 #usageChartCenter {
   position: absolute;
   display: flex;
@@ -1230,22 +1450,18 @@ body.tool-open .password-panel h2 {
   border-radius: 50%;
   background: var(--surface);
 }
-
 #usageChartCenter strong {
   color: var(--text);
   font-size: 19px;
 }
-
 #usageChartCenter span {
   color: var(--muted);
   font-size: 11px;
 }
-
 #usageChartLegend {
   display: grid;
   gap: 10px;
 }
-
 .usage-chart-legend-item {
   display: flex;
   align-items: center;
@@ -1253,23 +1469,19 @@ body.tool-open .password-panel h2 {
   color: var(--text);
   font-size: 13px;
 }
-
 .usage-chart-dot {
   width: 10px;
   height: 10px;
   flex-shrink: 0;
   border-radius: 50%;
 }
-
 .usage-app-entry {
   padding: 14px 0;
   border-bottom: 1px solid var(--border);
 }
-
 .usage-app-entry:last-child {
   border-bottom: 0;
 }
-
 .usage-app-details {
   display: flex;
   justify-content: space-between;
@@ -1277,29 +1489,24 @@ body.tool-open .password-panel h2 {
   margin-bottom: 9px;
   font-size: 13px;
 }
-
 .usage-app-details strong {
   color: var(--text);
 }
-
 .usage-app-details span {
   color: var(--muted);
   white-space: nowrap;
 }
-
 .usage-app-progress {
   height: 7px;
   overflow: hidden;
   border-radius: 10px;
   background: var(--surface-hover);
 }
-
 .usage-app-progress-fill {
   height: 100%;
   border-radius: inherit;
   background: var(--accent-strong);
 }
-
 .usage-app-percentage {
   display: block;
   margin-top: 5px;
@@ -1307,15 +1514,11 @@ body.tool-open .password-panel h2 {
   font-size: 11px;
   text-align: right;
 }
-
 #usageDataMessage {
   margin: 14px 0;
   color: var(--muted);
   font-size: 13px;
-}
-
-/* 13. Link Privacy Inspector */
-
+} /* 13. Link Privacy Inspector */
 #linkInspectorInput,
 #originalLinkOutput,
 #cleanedLinkOutput {
@@ -1335,11 +1538,9 @@ body.tool-open .password-panel h2 {
   overflow-wrap: anywhere;
   resize: vertical;
 }
-
 #linkInspectorInput {
   min-height: 110px;
 }
-
 #linkInspectorMessage,
 #qrMessage {
   box-sizing: border-box;
@@ -1355,12 +1556,10 @@ body.tool-open .password-panel h2 {
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-
 #linkInspectorMessage:empty,
 #qrMessage:empty {
   display: none;
 }
-
 #linkCleaningReport {
   margin-top: 24px;
   padding: 18px;
@@ -1368,22 +1567,18 @@ body.tool-open .password-panel h2 {
   border-radius: var(--radius-control);
   background: var(--surface);
 }
-
 #linkCleaningReport h3 {
   margin: 20px 0 12px;
   font-size: 16px;
 }
-
 #linkCleaningReport h3:first-child {
   margin-top: 0;
 }
-
 #linkCleaningReport p {
   margin: 14px 0 8px;
   color: var(--muted);
   font-size: 14px;
 }
-
 #removedParameterCount {
   display: inline-block;
   margin: 0 0 12px;
@@ -1393,13 +1588,11 @@ body.tool-open .password-panel h2 {
   color: var(--text);
   font-size: 18px;
 }
-
 #removedParameterList {
   padding-left: 22px;
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
-
 .link-history {
   margin-top: 28px;
   padding: 18px;
@@ -1407,25 +1600,21 @@ body.tool-open .password-panel h2 {
   border-radius: var(--radius-control);
   background: var(--surface);
 }
-
 .link-history > h3 {
   margin: 0 0 8px;
   font-size: 16px;
 }
-
 .link-history > p {
   margin: 0 0 16px;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.5;
 }
-
 #linkHistoryList {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-
 .link-history-entry {
   margin-top: 12px;
   padding: 14px;
@@ -1435,65 +1624,48 @@ body.tool-open .password-panel h2 {
   background: var(--surface);
   color: var(--text);
 }
-
 .link-history-entry summary {
   cursor: pointer;
   font-weight: 600;
 }
-
 .link-history-entry summary:hover {
   color: var(--accent-strong);
 }
-
 .link-history-entry p,
 .link-history-entry ul {
   overflow-wrap: anywhere;
 }
-
 .link-history-entry ul {
   padding-left: 20px;
 }
-
 .link-history-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 14px;
 }
-
 .link-history-actions button {
   flex: 1 1 120px;
   min-width: 0;
   margin: 0;
 }
-
 #clearLinkHistoryButton {
   width: 100%;
   margin-top: 16px;
-}
-
-/* 14. QR Privacy Preview */
-
+} /* 14. QR Privacy Preview */
 body.barcode-scanner-active {
   background: transparent !important;
 }
-
 body.barcode-scanner-active > *:not(main) {
   display: none !important;
 }
-
 body.barcode-scanner-active main {
   background: transparent !important;
 }
-
-body.barcode-scanner-active main > *:not(#qrScannerOverlay) {
-  display: none !important;
-}
-
+body.barcode-scanner-active main > *:not(#qrScannerOverlay),
 #qrScannerOverlay[hidden] {
   display: none !important;
 }
-
 body.barcode-scanner-active #qrScannerOverlay {
   position: fixed;
   inset: 0;
@@ -1506,13 +1678,11 @@ body.barcode-scanner-active #qrScannerOverlay {
   padding: 24px;
   background: transparent;
 }
-
 #qrScannerOverlay p {
   color: white;
   text-align: center;
   text-shadow: 0 1px 4px #000;
 }
-
 #scanQrButton,
 #pickQrImageButton {
   display: block;
@@ -1524,33 +1694,24 @@ body.barcode-scanner-active #qrScannerOverlay {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-}
-
-#scanQrButton,
-#pickQrImageButton {
   display: block;
   width: 100%;
   margin: 10px 0;
 }
-
 #scanQrButton {
   background: var(--accent);
   border-color: var(--accent);
 }
-
 #scanQrButton:hover {
   background: var(--accent-secondary);
 }
-
 #stopQrScanButton {
   margin: 10px 0;
 }
-
 #copyQrContentButton {
   width: 100%;
   margin: 10px 0;
 }
-
 .qr-history-panel {
   margin-top: 24px;
   padding: 16px;
@@ -1558,7 +1719,6 @@ body.barcode-scanner-active #qrScannerOverlay {
   border-radius: var(--radius-control);
   background: var(--surface);
 }
-
 .qr-history-header {
   display: flex;
   align-items: center;
@@ -1566,28 +1726,23 @@ body.barcode-scanner-active #qrScannerOverlay {
   gap: 12px;
   margin-bottom: 12px;
 }
-
 .qr-history-header h3 {
   margin: 0;
 }
-
 #clearQrHistoryButton {
   padding: 8px 12px;
   font-size: 13px;
   cursor: pointer;
 }
-
 #qrHistoryEmpty {
   color: var(--muted);
   font-size: 14px;
 }
-
 #qrHistoryList {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
-
 #qrContent {
   display: block;
   width: 100%;
@@ -1604,7 +1759,6 @@ body.barcode-scanner-active #qrScannerOverlay {
   overflow-wrap: anywhere;
   resize: vertical;
 }
-
 #qrResult {
   margin-top: 20px;
   padding: 18px;
@@ -1612,47 +1766,37 @@ body.barcode-scanner-active #qrScannerOverlay {
   border-radius: var(--radius-control);
   background: var(--surface);
 }
-
 #qrResult h3 {
   margin: 0 0 12px;
   font-size: 16px;
 }
-
 #qrResult textarea {
   margin: 0 0 18px;
 }
-
 #qrDomainSection,
 #qrTrackingSection {
   margin-top: 18px;
   padding-top: 14px;
   border-top: 1px solid var(--border);
 }
-
 #qrDomainSection p {
   margin: 0 0 8px;
   color: var(--muted);
   font-size: 14px;
 }
-
 #qrDomain {
   display: block;
   overflow-wrap: anywhere;
   line-height: 1.5;
 }
-
 #qrTrackingList {
   padding-left: 22px;
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
-
 #qrResult #copyQrContentButton {
   margin-top: 18px;
-}
-
-/* 15. Footer and accessibility */
-
+} /* 15. Footer and accessibility */
 .app-footer,
 footer {
   padding: 25px 15px;
@@ -1660,17 +1804,14 @@ footer {
   text-align: center;
   font-size: 12px;
 }
-
 .app-footer {
   padding-top: 28px;
   line-height: 1.9;
 }
-
 .brand-credit strong {
   color: var(--gold-text);
   font-weight: 700;
 }
-
 button:focus-visible,
 .tool-card:focus-visible,
 input:focus-visible,
@@ -1678,20 +1819,15 @@ textarea:focus-visible {
   outline: 2px solid var(--accent-strong);
   outline-offset: 3px;
 }
-
 .password-panel [hidden] {
   display: none;
-}
-
-/* 16. Appearance theme selector */
-
+} /* 16. Appearance theme selector */
 .theme-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   margin-top: 22px;
 }
-
 .theme-option {
   display: flex;
   align-items: center;
@@ -1707,19 +1843,16 @@ textarea:focus-visible {
   text-align: left;
   cursor: pointer;
 }
-
 .theme-option[aria-pressed="true"] {
   padding: 11px;
   border: 2px solid var(--accent-strong);
   background: var(--surface-hover);
   font-weight: 600;
 }
-
 .theme-option:focus-visible {
   outline: 2px solid var(--accent-strong);
   outline-offset: 3px;
 }
-
 .theme-swatch {
   width: 30px;
   height: 30px;
@@ -1727,66 +1860,50 @@ textarea:focus-visible {
   border: 1px solid rgba(0, 0, 0, 0.08);
   border-radius: 9px;
 }
-
 .swatch-indigo {
   background: linear-gradient(135deg, #f4f0fa 50%, #59477f 50%);
 }
-
 .swatch-ocean {
   background: linear-gradient(135deg, #eaf5f6 50%, #286a78 50%);
 }
-
 .swatch-sage {
   background: linear-gradient(135deg, #eff4e9 50%, #527442 50%);
 }
-
 .swatch-terracotta {
   background: linear-gradient(135deg, #fbf0e9 50%, #a65335 50%);
 }
-
 .swatch-rose {
   background: linear-gradient(135deg, #faf0f5 50%, #965575 50%);
 }
-
 .swatch-arctic {
   background: linear-gradient(135deg, #eff5fc 50%, #426b9c 50%);
 }
-
 .swatch-amethyst {
   background: linear-gradient(135deg, #f3effa 50%, #70529d 50%);
 }
-
 .swatch-champagne {
   background: linear-gradient(135deg, #f5f1e8 50%, #8065a8 50%);
-}
-
-/* 17. Responsive layouts */
-
+} /* 17. Responsive layouts */
 @media (max-width: 480px) {
   body.tool-open main {
     padding: 20px 18px 32px;
   }
-
   body.tool-open .password-panel {
     padding: 20px 17px;
   }
 }
-
 @media (max-width: 360px) {
   .tools,
   .theme-grid {
     grid-template-columns: 1fr;
   }
-
   .app-header {
     padding: 22px 16px;
   }
-
   main {
     padding-right: 16px;
     padding-left: 16px;
   }
-
   .password-panel {
     padding: 17px;
   }

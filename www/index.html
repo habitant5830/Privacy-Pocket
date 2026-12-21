@@ -463,7 +463,7 @@
         <h2>App Usage Insights</h2>
         <p>Understand how you spend time across your apps.</p>
 
-        <div id="usagePermissionCard">
+        <div id="usagePermissionCard" hidden>
           <h3>Usage Access Required</h3>
           <p>
             Allow Privacy Pocket to access Android usage statistics. Your usage
@@ -477,18 +477,51 @@
 
         <div id="usageDashboard" hidden>
           <div class="usage-period-controls">
-            <button id="usageTodayButton" type="button" aria-pressed="true">
-              Today
+            <button id="usageDayButton" type="button" aria-pressed="true">
+              Day
             </button>
             <button id="usageWeekButton" type="button" aria-pressed="false">
-              Last 7 days
+              Week
+            </button>
+            <button id="usageMonthButton" type="button" aria-pressed="false">
+              Month
+            </button>
+            <button
+              id="usageSixMonthsButton"
+              type="button"
+              aria-pressed="false"
+            >
+              6 Months
+            </button>
+          </div>
+
+          <div class="usage-date-controls">
+            <button
+              id="usagePreviousButton"
+              type="button"
+              aria-label="Previous period"
+            >
+              ←
+            </button>
+            <input id="usageSelectedDate" type="date" />
+            <button id="usageNextButton" type="button" aria-label="Next period">
+              →
             </button>
           </div>
 
           <div class="usage-summary-card">
-            <p>Total screen time</p>
+            <p>Combined app usage</p>
             <h3 id="totalUsageTime">—</h3>
             <p id="usagePeriodLabel">Today</p>
+          </div>
+
+          <div class="usage-history-card">
+            <h3>Usage over time</h3>
+            <div
+              id="usageHistoryChart"
+              role="img"
+              aria-label="App usage over the selected period"
+            ></div>
           </div>
 
           <div class="usage-chart-card">
@@ -507,19 +540,115 @@
             <p>Set daily usage limits for individual apps.</p>
 
             <div class="usage-timer-form">
-              <label for="usageTimerApp">Select app</label>
-              <select id="usageTimerApp">
-                <option value="">Choose an app</option>
-              </select>
+              <label for="usageTimerSearch">Select app</label>
 
-              <label for="usageTimerLimit">Daily limit (minutes)</label>
-              <input
-                id="usageTimerLimit"
-                type="number"
-                min="1"
-                max="1440"
-                value="60"
-              />
+              <div class="usage-app-picker">
+                <input
+                  id="usageTimerSearch"
+                  type="search"
+                  placeholder="Search installed apps..."
+                  autocomplete="off"
+                />
+
+                <div
+                  class="usage-app-filters"
+                  role="group"
+                  aria-label="Filter apps"
+                >
+                  <button
+                    class="usage-app-filter active"
+                    type="button"
+                    data-app-filter="all"
+                  >
+                    All apps
+                  </button>
+
+                  <button
+                    class="usage-app-filter"
+                    type="button"
+                    data-app-filter="user"
+                  >
+                    User apps
+                  </button>
+
+                  <button
+                    class="usage-app-filter"
+                    type="button"
+                    data-app-filter="system"
+                  >
+                    System apps
+                  </button>
+                </div>
+
+                <div
+                  id="usageTimerAppList"
+                  class="usage-app-list"
+                  role="listbox"
+                  aria-label="Installed applications"
+                >
+                  <p class="usage-app-empty">Loading installed apps...</p>
+                </div>
+
+                <p id="usageTimerSelectedApp" class="usage-app-selected">
+                  No app selected
+                </p>
+
+                <select id="usageTimerApp" hidden>
+                  <option value="">Choose an app</option>
+                </select>
+              </div>
+
+              <label for="usageTimerLimit">Usage limit</label>
+
+              <div class="usage-timer-duration">
+                <input id="usageTimerLimit" type="number" min="1" value="60" />
+
+                <div class="usage-unit-picker" id="usageTimerUnitPicker">
+                  <button
+                    type="button"
+                    id="usageTimerUnitButton"
+                    class="usage-unit-button"
+                    aria-haspopup="listbox"
+                    aria-expanded="false"
+                  >
+                    <span id="usageTimerUnitLabel">Minutes</span>
+                    <span class="usage-unit-arrow">▾</span>
+                  </button>
+
+                  <div
+                    id="usageTimerUnitOptions"
+                    class="usage-unit-options"
+                    role="listbox"
+                    aria-label="Usage limit unit"
+                    hidden
+                  >
+                    <button
+                      type="button"
+                      role="option"
+                      data-value="minutes"
+                      aria-selected="true"
+                    >
+                      Minutes
+                    </button>
+                    <button
+                      type="button"
+                      role="option"
+                      data-value="hours"
+                      aria-selected="false"
+                    >
+                      Hours
+                    </button>
+                    <button
+                      type="button"
+                      role="option"
+                      data-value="days"
+                      aria-selected="false"
+                    >
+                      Days
+                    </button>
+                  </div>
+                </div>
+              </div>
 
               <button
                 id="addUsageTimerButton"
@@ -528,7 +657,23 @@
               >
                 Set Daily Limit
               </button>
+
+              <button id="cancelUsageTimerEditButton" type="button" hidden>
+                Cancel editing
+              </button>
             </div>
+
+            <button
+              id="enableUsageEnforcementButton"
+              class="button-secondary"
+              type="button"
+            >
+              Enable app usage enforcement
+            </button>
+
+            <p id="usageEnforcementStatus" role="status" aria-live="polite">
+              Checking enforcement status...
+            </p>
 
             <div id="usageTimerMessage" role="status" aria-live="polite"></div>
 
