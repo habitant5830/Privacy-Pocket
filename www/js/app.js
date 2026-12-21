@@ -3674,6 +3674,28 @@ window.handleAndroidBack = function () {
   }
 
   if (document.body.classList.contains("tool-open")) {
+    const activePrivacyScreen = privacyOverviewPanel.querySelector(
+      ".privacy-subscreen:not([hidden])",
+    );
+
+    if (activePrivacyScreen) {
+      activePrivacyScreen.hidden = true;
+
+      document.getElementById("privacyOverviewMenu").hidden = false;
+      document.getElementById("privacyOverviewTitle").hidden = false;
+      document.getElementById("privacyOverviewDescription").hidden = false;
+
+      document.getElementById("privacyOverviewBackButton").textContent =
+        "← Back to tools";
+
+      privacyOverviewPanel.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+
+      return true;
+    }
+
     goHome();
     return true;
   }
