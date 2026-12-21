@@ -69,8 +69,6 @@ const qrPreviewTool = document.getElementById("qrPreviewTool");
 const qrPreviewPanel = document.getElementById("qrPreviewPanel");
 
 // App Inventory
-const appInventoryTool = document.getElementById("appInventoryTool");
-const appInventoryPanel = document.getElementById("appInventoryPanel");
 const scanAppsButton = document.getElementById("scanAppsButton");
 const appInventoryMessage = document.getElementById("appInventoryMessage");
 const appInventoryList = document.getElementById("appInventoryList");
@@ -83,6 +81,39 @@ const appInventoryDetails = document.getElementById("appInventoryDetails");
 const appInventorySummary = document.getElementById("appInventorySummary");
 
 let installedApps = [];
+
+// Tracker Analysis
+const trackerDetectedApps = document.getElementById("trackerDetectedApps");
+const trackerAnalyzedApps = document.getElementById("trackerAnalyzedApps");
+const trackerIncompleteApps = document.getElementById("trackerIncompleteApps");
+
+const trackerCategoryBreakdown = document.getElementById(
+  "trackerCategoryBreakdown",
+);
+const trackerDetectedCount = document.getElementById("trackerDetectedCount");
+const trackerCompletedCount = document.getElementById("trackerCompletedCount");
+const trackerIncompleteCount = document.getElementById(
+  "trackerIncompleteCount",
+);
+
+const trackerDetectedResults = document.getElementById(
+  "trackerDetectedResults",
+);
+const trackerCompletedResults = document.getElementById(
+  "trackerCompletedResults",
+);
+const trackerIncompleteResults = document.getElementById(
+  "trackerIncompleteResults",
+);
+
+const trackerAnalysisResults = document.getElementById(
+  "trackerAnalysisResults",
+);
+
+const trackerNoDexCount = document.getElementById("trackerNoDexCount");
+const trackerNoDexResults = document.getElementById("trackerNoDexResults");
+
+let trackerAnalysisCache = null;
 
 // App Usage Insights
 const appUsageTool = document.getElementById("appUsageTool");
@@ -227,6 +258,32 @@ const aboutTool = document.getElementById("aboutTool");
 // Privacy Overview
 const privacyOverviewTool = document.getElementById("privacyOverviewTool");
 const privacyOverviewPanel = document.getElementById("privacyOverviewPanel");
+
+// Privacy Policy Analyzer
+const privacyPolicyUrl = document.getElementById("privacyPolicyUrl");
+const privacyPolicyText = document.getElementById("privacyPolicyText");
+const analyzePrivacyPolicyUrlButton = document.getElementById(
+  "analyzePrivacyPolicyUrlButton",
+);
+const analyzePrivacyPolicyTextButton = document.getElementById(
+  "analyzePrivacyPolicyTextButton",
+);
+const privacyPolicyStatus = document.getElementById("privacyPolicyStatus");
+const privacyPolicyResults = document.getElementById("privacyPolicyResults");
+const privacyPolicySummary = document.getElementById("privacyPolicySummary");
+const privacyPolicyFindings = document.getElementById("privacyPolicyFindings");
+
+const downloadPrivacyPolicyReportButton = document.getElementById(
+  "downloadPrivacyPolicyReport",
+);
+const exportPrivacyPolicyJsonButton = document.getElementById(
+  "exportPrivacyPolicyJson",
+);
+const resetPrivacyPolicyAnalysisButton = document.getElementById(
+  "resetPrivacyPolicyAnalysis",
+);
+
+let latestPrivacyPolicyAnalysis = null;
 
 // App Usage Insights
 async function checkUsageAccess() {
@@ -1229,9 +1286,549 @@ async function loadInstalledApps() {
   }
 }
 
-includeSystemApps.addEventListener("change", renderAppInventory);
-scanAppsButton.addEventListener("click", loadInstalledApps);
+let trackerScanInProgress = false;
 
+const TRACKER_CACHE_KEY = "privacyPocketTrackerAnalysis";
+
+const trackerAppSelectionList = document.getElementById(
+  "trackerAppSelectionList",
+);
+const trackerScanProgress = document.getElementById("trackerScanProgress");
+const trackerScanProgressText = document.getElementById(
+  "trackerScanProgressText",
+);
+const trackerScanProgressBar = document.getElementById(
+  "trackerScanProgressBar",
+);
+const cancelTrackerScanButton = document.getElementById(
+  "cancelTrackerScanButton",
+);
+
+const trackerAppSearch = document.getElementById("trackerAppSearch");
+const trackerSelectionCount = document.getElementById("trackerSelectionCount");
+
+const trackerSelectAllButton = document.getElementById(
+  "trackerSelectAllButton",
+);
+const trackerDeselectAllButton = document.getElementById(
+  "trackerDeselectAllButton",
+);
+const trackerSelectUserButton = document.getElementById(
+  "trackerSelectUserButton",
+);
+const trackerSelectSystemButton = document.getElementById(
+  "trackerSelectSystemButton",
+);
+
+let trackerInstalledApps = [];
+let trackerSelectedPackages = new Set();
+let trackerAppsLoaded = false;
+
+function updateTrackerSelectionCount() {
+  trackerSelectionCount.textContent = `${trackerSelectedPackages.size} of ${trackerInstalledApps.length} applications selected`;
+}
+
+function renderTrackerAppSelection() {
+  const search = trackerAppSearch.value.trim().toLowerCase();
+
+  const filteredApps = trackerInstalledApps.filter(
+    (app) =>
+      app.appName.toLowerCase().includes(search) ||
+      app.packageName.toLowerCase().includes(search),
+  );
+
+  trackerAppSelectionList.replaceChildren();
+
+  if (filteredApps.length === 0) {
+    const empty = document.createElement("p");
+    empty.textContent = "No matching applications found.";
+    trackerAppSelectionList.appendChild(empty);
+    updateTrackerSelectionCount();
+    return;
+  }
+
+  filteredApps.forEach((app) => {
+    const label = document.createElement("label");
+    label.className = "tracker-app-selection-item";
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = trackerSelectedPackages.has(app.packageName);
+
+    checkbox.addEventListener("change", () => {
+      if (checkbox.checked) {
+        trackerSelectedPackages.add(app.packageName);
+      } else {
+        trackerSelectedPackages.delete(app.packageName);
+      }
+
+      updateTrackerSelectionCount();
+    });
+
+    const details = document.createElement("span");
+    details.className = "tracker-app-selection-details";
+
+    const name = document.createElement("strong");
+    name.textContent = app.appName;
+
+    const packageName = document.createElement("small");
+    packageName.textContent = app.packageName;
+
+    details.append(name, packageName);
+
+    const type = document.createElement("span");
+    type.className = "tracker-app-selection-type";
+    type.textContent = app.isSystemApp ? "System" : "User";
+
+    label.append(checkbox, details, type);
+    trackerAppSelectionList.appendChild(label);
+  });
+
+  updateTrackerSelectionCount();
+}
+
+async function loadTrackerApps() {
+  if (trackerAppsLoaded) {
+    return;
+  }
+
+  trackerSelectionCount.textContent = "Loading installed applications...";
+
+  try {
+    const response = await AppPermission.getTrackerApps();
+
+    trackerInstalledApps = (response.apps || []).sort((a, b) =>
+      a.appName.localeCompare(b.appName),
+    );
+
+    trackerSelectedPackages = new Set(
+      trackerInstalledApps
+        .filter((app) => !app.isSystemApp)
+        .map((app) => app.packageName),
+    );
+
+    trackerAppsLoaded = true;
+    renderTrackerAppSelection();
+  } catch (error) {
+    trackerSelectionCount.textContent =
+      "Unable to load installed applications.";
+
+    console.error("Tracker app list error:", error);
+  }
+}
+
+trackerSelectAllButton.addEventListener("click", () => {
+  trackerSelectedPackages = new Set(
+    trackerInstalledApps.map((app) => app.packageName),
+  );
+  renderTrackerAppSelection();
+});
+
+AppPermission.addListener("trackerScanProgress", (progress) => {
+  const completed = progress.completed || 0;
+  const total = progress.total || 0;
+
+  trackerScanProgressBar.value = total > 0 ? (completed / total) * 100 : 0;
+
+  trackerScanProgressText.textContent = `${completed} / ${total} applications — ${
+    progress.appName || "Scanning"
+  }`;
+});
+
+cancelTrackerScanButton.addEventListener("click", async () => {
+  if (!trackerScanInProgress) return;
+
+  cancelTrackerScanButton.disabled = true;
+  trackerScanProgressText.textContent =
+    "Cancellation requested. Finishing the current application...";
+
+  try {
+    await AppPermission.cancelAppTrackerScan();
+  } catch (error) {
+    console.error("Tracker scan cancellation error:", error);
+  }
+});
+
+trackerDeselectAllButton.addEventListener("click", () => {
+  trackerSelectedPackages.clear();
+  renderTrackerAppSelection();
+});
+
+trackerSelectUserButton.addEventListener("click", () => {
+  trackerSelectedPackages = new Set(
+    trackerInstalledApps
+      .filter((app) => !app.isSystemApp)
+      .map((app) => app.packageName),
+  );
+  renderTrackerAppSelection();
+});
+
+trackerSelectSystemButton.addEventListener("click", () => {
+  trackerSelectedPackages = new Set(
+    trackerInstalledApps
+      .filter((app) => app.isSystemApp)
+      .map((app) => app.packageName),
+  );
+  renderTrackerAppSelection();
+});
+
+trackerAppSearch.addEventListener("input", renderTrackerAppSelection);
+
+function renderTrackerAnalysis(result) {
+  trackerAnalysisCache = result;
+
+  const apps = [...(result.apps || [])].sort((a, b) =>
+    (a.appName || "").localeCompare(b.appName || ""),
+  );
+
+  const detectedApps = apps.filter((app) => app.status === "detected");
+
+  const incompleteApps = apps.filter((app) => app.status === "incomplete");
+
+  const completedApps = apps.filter(
+    (app) => app.status === "no_known_signatures",
+  );
+
+  const noDexApps = apps.filter((app) => app.status === "no_dex_files");
+
+  trackerDetectedApps.textContent = detectedApps.length;
+
+  trackerAnalyzedApps.textContent = detectedApps.length + completedApps.length;
+
+  trackerIncompleteApps.textContent = incompleteApps.length;
+
+  trackerDetectedCount.textContent = detectedApps.length;
+  trackerCompletedCount.textContent = completedApps.length;
+  trackerNoDexCount.textContent = noDexApps.length;
+  trackerIncompleteCount.textContent = incompleteApps.length;
+
+  trackerAnalysisSummary.hidden = false;
+
+  trackerCategoryBreakdown.replaceChildren();
+  trackerDetectedResults.replaceChildren();
+  trackerCompletedResults.replaceChildren();
+  trackerNoDexResults.replaceChildren();
+  trackerIncompleteResults.replaceChildren();
+
+  function createAppResult(app) {
+    const details = document.createElement("details");
+    details.className = "tracker-app-result";
+
+    const summary = document.createElement("summary");
+    summary.textContent = app.appName || app.packageName || "Unknown app";
+    details.appendChild(summary);
+
+    const packageName = document.createElement("p");
+    packageName.textContent = app.packageName || "Package name unavailable";
+    details.appendChild(packageName);
+
+    const trackers = app.trackers || [];
+
+    if (trackers.length > 0) {
+      const heading = document.createElement("strong");
+      heading.textContent = "Detected tracker signatures";
+      details.appendChild(heading);
+
+      const list = document.createElement("ul");
+
+      trackers.forEach((tracker) => {
+        const item = document.createElement("li");
+
+        const name = document.createElement("strong");
+        name.textContent = tracker.name || "Unknown tracker";
+        item.appendChild(name);
+
+        if (tracker.categories?.length) {
+          item.appendChild(
+            document.createTextNode(` — ${tracker.categories.join(", ")}`),
+          );
+        }
+
+        if (tracker.website) {
+          const website = document.createElement("a");
+          website.href = tracker.website;
+          website.target = "_blank";
+          website.rel = "noopener noreferrer";
+          website.textContent = "Website";
+          item.appendChild(document.createTextNode(" · "));
+          item.appendChild(website);
+        }
+
+        item.appendChild(
+          document.createTextNode(
+            ` (${tracker.matchedClasses || 0} matching classes)`,
+          ),
+        );
+
+        list.appendChild(item);
+      });
+
+      details.appendChild(list);
+    } else if (app.status === "incomplete") {
+      const note = document.createElement("p");
+      note.textContent = "This application's scan was incomplete.";
+      details.appendChild(note);
+
+      const errors = app.scanErrors || [];
+
+      if (errors.length > 0) {
+        const heading = document.createElement("strong");
+        heading.textContent = "Scan errors";
+        details.appendChild(heading);
+
+        const list = document.createElement("ul");
+
+        errors.forEach((error) => {
+          const item = document.createElement("li");
+          item.className = "tracker-error-item";
+
+          const apk = document.createElement("strong");
+          apk.textContent = error.apk || "Unknown APK";
+          item.appendChild(apk);
+
+          const type = document.createElement("p");
+          type.className = "tracker-error-type";
+          type.textContent = error.error || "Unknown error";
+          item.appendChild(type);
+
+          if (error.dex) {
+            const dex = document.createElement("p");
+            dex.className = "tracker-error-dex";
+            dex.textContent = `DEX: ${error.dex}`;
+            item.appendChild(dex);
+          }
+
+          if (error.message) {
+            const message = document.createElement("p");
+            message.className = "tracker-error-message";
+            message.textContent = error.message;
+            item.appendChild(message);
+          }
+
+          list.appendChild(item);
+        });
+
+        details.appendChild(list);
+      }
+    } else if (app.status === "no_dex_files") {
+      const note = document.createElement("p");
+      note.textContent =
+        "No DEX files were found in this application's APK files. " +
+        "Its application code could not be inspected by this scanner.";
+
+      details.appendChild(note);
+    }
+
+    const scanInfo = document.createElement("p");
+    scanInfo.className = "tracker-app-scan-info";
+    scanInfo.textContent =
+      `APK files examined: ${app.apkFilesAttempted || 0} · ` +
+      `DEX files found: ${app.dexFilesFound || 0} · ` +
+      `DEX files scanned: ${app.scannedDexFiles || 0} · ` +
+      `Classes inspected: ${app.scannedClasses || 0}`;
+    details.appendChild(scanInfo);
+
+    return details;
+  }
+
+  detectedApps.forEach((app) => {
+    trackerDetectedResults.appendChild(createAppResult(app));
+  });
+
+  completedApps.forEach((app) => {
+    trackerCompletedResults.appendChild(createAppResult(app));
+  });
+
+  noDexApps.forEach((app) => {
+    trackerNoDexResults.appendChild(createAppResult(app));
+  });
+
+  incompleteApps.forEach((app) => {
+    trackerIncompleteResults.appendChild(createAppResult(app));
+  });
+
+  const categoryTrackers = new Map();
+
+  detectedApps.forEach((app) => {
+    (app.trackers || []).forEach((tracker) => {
+      const trackerKey = tracker.id != null ? String(tracker.id) : tracker.name;
+
+      (tracker.categories || []).forEach((category) => {
+        if (!categoryTrackers.has(category)) {
+          categoryTrackers.set(category, new Set());
+        }
+
+        categoryTrackers.get(category).add(trackerKey);
+      });
+    });
+  });
+
+  const categories = [...categoryTrackers.entries()].sort(
+    (a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0]),
+  );
+
+  if (categories.length === 0) {
+    const empty = document.createElement("p");
+    empty.textContent = "No tracker categories were detected.";
+    trackerCategoryBreakdown.appendChild(empty);
+  } else {
+    const maximum = Math.max(...categories.map((item) => item[1].size));
+
+    categories.forEach(([category, trackerSet]) => {
+      const row = document.createElement("div");
+      row.className = "tracker-category-item";
+
+      const heading = document.createElement("div");
+      heading.className = "tracker-category-heading";
+
+      const name = document.createElement("strong");
+      name.textContent = category;
+
+      const count = document.createElement("span");
+      count.textContent = `${trackerSet.size} ${
+        trackerSet.size === 1 ? "tracker" : "trackers"
+      }`;
+
+      heading.append(name, count);
+
+      const track = document.createElement("div");
+      track.className = "tracker-category-bar";
+
+      const fill = document.createElement("div");
+      fill.className = "tracker-category-bar-fill";
+      fill.style.width = `${(trackerSet.size / maximum) * 100}%`;
+
+      track.appendChild(fill);
+      row.append(heading, track);
+      trackerCategoryBreakdown.appendChild(row);
+    });
+  }
+
+  const scannedAt = result.scannedAt
+    ? new Date(result.scannedAt).toLocaleString()
+    : "Unknown";
+
+  trackerAnalysisMessage.textContent =
+    `Analysis completed: ${scannedAt}. ` +
+    `${result.totalApps ?? apps.length} applications examined.`;
+
+  try {
+    localStorage.setItem(TRACKER_CACHE_KEY, JSON.stringify(result));
+  } catch (error) {
+    console.warn("Unable to cache tracker analysis:", error);
+  }
+}
+
+async function scanInstalledAppTrackers() {
+  if (trackerScanInProgress) return;
+
+  if (!trackerAppsLoaded) {
+    await loadTrackerApps();
+  }
+
+  if (trackerSelectedPackages.size === 0) {
+    trackerAnalysisMessage.textContent =
+      "Select at least one application to begin scanning.";
+    return;
+  }
+
+  trackerScanInProgress = true;
+  rescanTrackersButton.disabled = true;
+  cancelTrackerScanButton.disabled = false;
+
+  trackerScanProgress.hidden = false;
+  trackerScanProgressBar.value = 0;
+
+  const selectedPackages = [...trackerSelectedPackages];
+
+  trackerScanProgressText.textContent = `0 / ${selectedPackages.length} applications`;
+  trackerAnalysisMessage.textContent = "Scanning selected applications...";
+
+  try {
+    const result = await AppPermission.scanAppTrackers({
+      packages: selectedPackages,
+    });
+
+    if (result.cancelled) {
+      trackerAnalysisMessage.textContent =
+        "Scan cancelled. Previous results have been preserved.";
+      return;
+    }
+
+    renderTrackerAnalysis(result);
+
+    trackerAnalysisMessage.textContent = "Tracker analysis completed.";
+  } catch (error) {
+    trackerAnalysisMessage.textContent =
+      "Unable to analyze the selected applications. Previous results are preserved.";
+
+    console.error("Tracker Analysis error:", error);
+  } finally {
+    trackerScanInProgress = false;
+    rescanTrackersButton.disabled = false;
+    cancelTrackerScanButton.disabled = false;
+    trackerScanProgress.hidden = true;
+  }
+}
+
+async function loadTrackerAnalysis() {
+  await loadTrackerApps();
+
+  if (trackerAnalysisCache) {
+    return;
+  }
+
+  try {
+    const cached = localStorage.getItem(TRACKER_CACHE_KEY);
+
+    if (cached) {
+      const result = JSON.parse(cached);
+
+      if (Array.isArray(result.apps)) {
+        renderTrackerAnalysis(result);
+        return;
+      }
+    }
+  } catch (error) {
+    console.warn("Unable to read tracker analysis cache:", error);
+  }
+
+  trackerAnalysisMessage.textContent =
+    "Select applications and press Scan Selected Apps to begin.";
+}
+
+rescanTrackersButton.addEventListener("click", scanInstalledAppTrackers);
+
+async function updateTrackerDatabase() {
+  updateTrackerDatabaseButton.disabled = true;
+  rescanTrackersButton.disabled = true;
+
+  trackerAnalysisMessage.textContent =
+    "Downloading the latest tracker database...";
+
+  try {
+    const result = await AppPermission.updateTrackerDatabase();
+
+    trackerAnalysisCache = null;
+    localStorage.removeItem(TRACKER_CACHE_KEY);
+
+    trackerAnalysisMessage.textContent = `Database updated successfully (${result.trackerCount} trackers). Starting a new analysis...`;
+
+    await scanInstalledAppTrackers();
+  } catch (error) {
+    trackerAnalysisMessage.textContent =
+      "Unable to update the tracker database. The existing database remains available.";
+
+    console.error("Tracker database update error:", error);
+  } finally {
+    updateTrackerDatabaseButton.disabled = false;
+    rescanTrackersButton.disabled = false;
+  }
+}
+
+updateTrackerDatabaseButton.addEventListener("click", updateTrackerDatabase);
+
+includeSystemApps.addEventListener("change", renderAppInventory);
 scanAppsButton.addEventListener("click", loadInstalledApps);
 
 async function saveAppInventory(content, fileName, mimeType) {
@@ -1282,6 +1879,649 @@ exportAppsTxtButton.addEventListener("click", () => {
     .join("\n");
 
   saveAppInventory(content, "privacy-pocket-app-inventory.txt", "text/plain");
+});
+
+function extractPrivacyPolicyText(content, contentType = "text/plain") {
+  if (!content || typeof content !== "string") {
+    return "";
+  }
+
+  if (contentType.toLowerCase().includes("html")) {
+    const parser = new DOMParser();
+    const documentContent = parser.parseFromString(content, "text/html");
+
+    documentContent
+      .querySelectorAll(
+        "script, style, noscript, nav, header, footer, iframe, svg, form",
+      )
+      .forEach((element) => element.remove());
+
+    const blockElements = [
+      "address",
+      "article",
+      "aside",
+      "blockquote",
+      "br",
+      "dd",
+      "div",
+      "dl",
+      "dt",
+      "fieldset",
+      "figcaption",
+      "figure",
+      "footer",
+      "h1",
+      "h2",
+      "h3",
+      "h4",
+      "h5",
+      "h6",
+      "hr",
+      "li",
+      "main",
+      "ol",
+      "p",
+      "pre",
+      "section",
+      "table",
+      "tbody",
+      "td",
+      "th",
+      "tr",
+      "ul",
+    ];
+
+    blockElements.forEach((tag) => {
+      documentContent.querySelectorAll(tag).forEach((element) => {
+        element.insertAdjacentText("beforebegin", "\n");
+        element.insertAdjacentText("afterend", "\n");
+      });
+    });
+
+    return (documentContent.body?.textContent || "")
+      .replace(/[ \t]+/g, " ")
+      .replace(/ *\n */g, "\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+
+  return content
+    .replace(/\r\n?/g, "\n")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+const privacyPolicyRules = [
+  {
+    id: "collection",
+    title: "Data collection",
+    description: "Information the policy says may be collected.",
+    patterns: [
+      /\bcollect(?:s|ed|ing)?\b/i,
+      /\bgather(?:s|ed|ing)?\b/i,
+      /\bpersonal information\b/i,
+      /\bpersonal data\b/i,
+      /\bdevice information\b/i,
+    ],
+    weight: 2,
+  },
+  {
+    id: "sensitive",
+    title: "Sensitive information",
+    description:
+      "References to location, contacts, health, or other sensitive data.",
+    patterns: [
+      /\bprecise location\b/i,
+      /\bgeolocation\b/i,
+      /\bcontacts?\b/i,
+      /\bhealth (?:data|information|records)\b/i,
+      /\bbiometric(?:s| data)?\b/i,
+      /\bfinancial information\b/i,
+      /\bpayment information\b/i,
+      /\bmessages and call logs\b/i,
+    ],
+    weight: 3,
+  },
+  {
+    id: "sharing",
+    title: "Data sharing",
+    description:
+      "Disclosure of information to other organizations or service providers.",
+    patterns: [
+      /\bshare(?:s|d|ing)?\b/i,
+      /\bthird[- ]part(?:y|ies)\b/i,
+      /\bservice providers?\b/i,
+      /\bpartners?\b/i,
+      /\bdisclos(?:e|es|ed|ure)\b/i,
+    ],
+    weight: 2,
+  },
+  {
+    id: "advertising",
+    title: "Advertising and tracking",
+    description:
+      "References to advertising, analytics, identifiers, or tracking technologies.",
+    patterns: [
+      /\badvertis(?:e|ing|ers)\b/i,
+      /\btargeted ads?\b/i,
+      /\bpersonalized ads?\b/i,
+      /\btracking technolog(?:y|ies)\b/i,
+      /\banalytics\b/i,
+      /\badvertising id(?:entifier)?\b/i,
+      /\bcookies\b/i,
+    ],
+    weight: 3,
+  },
+  {
+    id: "retention",
+    title: "Data retention",
+    description: "How long collected information may be stored.",
+    patterns: [
+      /\bretain(?:s|ed|ing)?\b/i,
+      /\bretention period\b/i,
+      /\bhow long\b/i,
+      /\bstored for\b/i,
+      /\bdelete when no longer necessary\b/i,
+    ],
+    weight: 0,
+  },
+  {
+    id: "deletion",
+    title: "Data deletion",
+    description: "Whether users can request deletion of their information.",
+    patterns: [
+      /\bdelet(?:e|es|ed|ion|ing)\b/i,
+      /\beras(?:e|ure)\b/i,
+      /\bremove personal data\b/i,
+      /\baccount closure\b/i,
+    ],
+    weight: 0,
+  },
+  {
+    id: "security",
+    title: "Security measures",
+    description:
+      "References to encryption and safeguards for stored or transmitted data.",
+    patterns: [
+      /\bencrypt(?:ion|ed|s)?\b/i,
+      /\bsecurity measures\b/i,
+      /\bsafeguards?\b/i,
+      /\bsecure transmission\b/i,
+      /\baccess controls?\b/i,
+    ],
+    weight: 0,
+  },
+  {
+    id: "rights",
+    title: "User privacy rights",
+    description:
+      "References to access, correction, objection, or other privacy rights.",
+    patterns: [
+      /\bright to access\b/i,
+      /\bright to correct\b/i,
+      /\bright to object\b/i,
+      /\bopt[- ]out\b/i,
+      /\bdata portability\b/i,
+      /\bwithdraw consent\b/i,
+    ],
+    weight: 0,
+  },
+  {
+    id: "transfers",
+    title: "International data transfers",
+    description:
+      "References to storing or transferring information across countries.",
+    patterns: [
+      /\binternational transfers?\b/i,
+      /\boutside (?:your|the) country\b/i,
+      /\bcross[- ]border\b/i,
+      /\bother countries\b/i,
+      /\btransferred to (?:another|other) countr(?:y|ies)\b/i,
+    ],
+    weight: 1,
+  },
+];
+
+function analyzePrivacyPolicy(content) {
+  const text = extractPrivacyPolicyText(content);
+
+  if (text.length < 100) {
+    throw new Error(
+      "The policy text is too short to analyze. Please provide a longer document.",
+    );
+  }
+
+  const findings = privacyPolicyRules.map((rule) => {
+    const matches = [];
+
+    for (const pattern of rule.patterns) {
+      const match = pattern.exec(text);
+
+      if (match) {
+        const contextBefore = 180;
+        const contextAfter = 120;
+
+        const matchStart = match.index;
+        const matchEnd = match.index + match[0].length;
+
+        let start = Math.max(0, matchStart - contextBefore);
+        let end = Math.min(text.length, matchEnd + contextAfter);
+
+        const precedingText = text.slice(start, matchStart);
+        const sentenceBreaks = [...precedingText.matchAll(/[.!?]\s+|\n+/g)];
+
+        if (sentenceBreaks.length > 0) {
+          const lastBreak = sentenceBreaks[sentenceBreaks.length - 1];
+          start += lastBreak.index + lastBreak[0].length;
+        } else if (start > 0) {
+          const paragraphBreak = text.lastIndexOf("\n", matchStart);
+
+          if (paragraphBreak >= start) {
+            start = paragraphBreak + 1;
+          } else {
+            const wordBoundary = text.indexOf(" ", start);
+
+            if (wordBoundary !== -1 && wordBoundary < matchStart) {
+              start = wordBoundary + 1;
+            }
+          }
+        }
+
+        const followingText = text.slice(matchEnd, end);
+        const nextSentence = followingText.search(/[.!?](?:\s|$)|\n/);
+
+        if (nextSentence !== -1) {
+          end = matchEnd + nextSentence + 1;
+        } else if (end < text.length) {
+          const wordBoundary = text.lastIndexOf(" ", end);
+
+          if (wordBoundary > matchEnd) {
+            end = wordBoundary;
+          }
+        }
+
+        const excerpt = text.slice(start, end).replace(/\s+/g, " ").trim();
+
+        matches.push(excerpt);
+      }
+    }
+
+    return {
+      id: rule.id,
+      title: rule.title,
+      description: rule.description,
+      found: matches.length > 0,
+      evidence: [...new Set(matches)].slice(0, 3),
+    };
+  });
+
+  const byId = Object.fromEntries(
+    findings.map((finding) => [finding.id, finding]),
+  );
+
+  const dataPracticeIds = ["collection", "sensitive", "sharing", "advertising"];
+
+  const transparencyIds = [
+    "retention",
+    "deletion",
+    "security",
+    "rights",
+    "transfers",
+  ];
+
+  const dataPracticeCount = dataPracticeIds.filter(
+    (id) => byId[id].found,
+  ).length;
+
+  const transparencyCount = transparencyIds.filter(
+    (id) => byId[id].found,
+  ).length;
+
+  let transparency = "Limited";
+
+  if (transparencyCount >= 4) {
+    transparency = "More disclosures detected";
+  } else if (transparencyCount >= 2) {
+    transparency = "Some disclosures detected";
+  }
+
+  const missingDisclosures = transparencyIds
+    .filter((id) => !byId[id].found)
+    .map((id) => byId[id].title);
+
+  return {
+    textLength: text.length,
+    findings,
+    dataPracticeCount,
+    dataPracticeTotal: dataPracticeIds.length,
+    transparency,
+    transparencyCount,
+    transparencyTotal: transparencyIds.length,
+    missingDisclosures,
+  };
+}
+
+function renderPrivacyPolicyResults(analysis) {
+  privacyPolicySummary.replaceChildren();
+  privacyPolicyFindings.replaceChildren();
+
+  const overview = document.createElement("div");
+  overview.className = "privacy-policy-overview";
+
+  const metrics = [
+    {
+      title: "Data-practice indicators",
+      value: `${analysis.dataPracticeCount}/${analysis.dataPracticeTotal}`,
+      description: "Categories with matching policy text",
+    },
+    {
+      title: "Transparency disclosures",
+      value: `${analysis.transparencyCount}/${analysis.transparencyTotal}`,
+      description: analysis.transparency,
+    },
+  ];
+
+  metrics.forEach((metric) => {
+    const card = document.createElement("div");
+    card.className = "privacy-policy-metric";
+
+    const title = document.createElement("h4");
+    title.textContent = metric.title;
+
+    const value = document.createElement("strong");
+    value.textContent = metric.value;
+
+    const description = document.createElement("p");
+    description.textContent = metric.description;
+
+    card.append(title, value, description);
+    overview.appendChild(card);
+  });
+
+  privacyPolicySummary.appendChild(overview);
+
+  const limitation = document.createElement("p");
+  limitation.className = "privacy-policy-limitation";
+  limitation.textContent =
+    "These results are based on keyword matching. They do not measure how much data an app collects or verify its actual behavior. Context and negations may be misinterpreted.";
+
+  privacyPolicySummary.appendChild(limitation);
+
+  const findingsHeading = document.createElement("h4");
+  findingsHeading.className = "privacy-policy-section-heading";
+  findingsHeading.textContent = "Detailed findings";
+  privacyPolicyFindings.appendChild(findingsHeading);
+
+  analysis.findings.forEach((finding) => {
+    const card = document.createElement("article");
+    card.className = "privacy-policy-finding";
+
+    const header = document.createElement("div");
+    header.className = "privacy-policy-finding-header";
+
+    const heading = document.createElement("h4");
+    heading.textContent = finding.title;
+
+    const status = document.createElement("span");
+    status.className = finding.found
+      ? "privacy-policy-status detected"
+      : "privacy-policy-status unknown";
+    status.textContent = finding.found ? "Mention detected" : "Not detected";
+
+    header.append(heading, status);
+
+    const description = document.createElement("p");
+    description.textContent = finding.description;
+
+    card.append(header, description);
+
+    if (finding.evidence.length > 0) {
+      const evidenceHeading = document.createElement("h5");
+      evidenceHeading.textContent = "Matching policy excerpts";
+      card.appendChild(evidenceHeading);
+
+      finding.evidence.forEach((excerpt) => {
+        const quote = document.createElement("blockquote");
+        quote.textContent = `“${excerpt}”`;
+        card.appendChild(quote);
+      });
+    }
+
+    privacyPolicyFindings.appendChild(card);
+  });
+
+  const missingSection = document.createElement("section");
+  missingSection.className = "privacy-policy-missing";
+
+  const missingHeading = document.createElement("h4");
+  missingHeading.textContent = "Disclosure gaps";
+
+  const missingDescription = document.createElement("p");
+  missingDescription.textContent =
+    "The following topics had no matching keywords. This does not prove that the information is absent from the full policy.";
+
+  missingSection.append(missingHeading, missingDescription);
+
+  if (analysis.missingDisclosures.length > 0) {
+    const missingList = document.createElement("ul");
+
+    analysis.missingDisclosures.forEach((item) => {
+      const listItem = document.createElement("li");
+      listItem.textContent = item;
+      missingList.appendChild(listItem);
+    });
+
+    missingSection.appendChild(missingList);
+  } else {
+    const completeMessage = document.createElement("p");
+    completeMessage.textContent =
+      "All tracked disclosure topics had at least one keyword match.";
+    missingSection.appendChild(completeMessage);
+  }
+
+  privacyPolicyFindings.appendChild(missingSection);
+
+  privacyPolicyResults.hidden = false;
+}
+
+async function downloadPrivacyPolicyFile(content, filename, mimeType) {
+  try {
+    privacyPolicyStatus.textContent = "Preparing report for saving...";
+
+    const prepared = await AppPermission.prepareInventoryFile({
+      content,
+    });
+
+    await AppPermission.saveInventoryFile({
+      tempFileName: prepared.tempFileName,
+      fileName: filename,
+      mimeType,
+    });
+
+    privacyPolicyStatus.textContent = "Report saved successfully.";
+  } catch (error) {
+    console.error("Privacy policy export error:", error);
+
+    privacyPolicyStatus.textContent =
+      error.message || "Unable to save the report.";
+  }
+}
+
+function buildPrivacyPolicyTextReport(analysis) {
+  const lines = [
+    "PRIVACY POCKET — PRIVACY POLICY ANALYSIS",
+    "",
+    `Source: ${analysis.sourceType}`,
+    analysis.sourceUrl ? `URL: ${analysis.sourceUrl}` : "",
+    `Analysis date: ${analysis.analyzedAt}`,
+    `Policy text length: ${analysis.textLength} characters`,
+    "",
+    "OVERVIEW",
+    `Data practice indicators: ${analysis.dataPracticeCount}/4`,
+    `Transparency disclosures: ${analysis.transparencyCount}/5`,
+    `Transparency assessment: ${analysis.transparency}`,
+    "",
+    "FINDINGS",
+  ];
+
+  analysis.findings.forEach((finding) => {
+    lines.push(
+      "",
+      finding.title,
+      finding.description,
+      `Status: ${
+        finding.evidence?.length
+          ? "Matching text detected"
+          : "No matching text detected"
+      }`,
+    );
+
+    (finding.evidence || []).forEach((excerpt) => {
+      lines.push(`  - "${excerpt}"`);
+    });
+  });
+
+  lines.push("", "DISCLOSURES NOT DETECTED");
+
+  analysis.missingDisclosures.forEach((item) => {
+    lines.push(`- ${item}`);
+  });
+
+  lines.push(
+    "",
+    "IMPORTANT LIMITATIONS",
+    "This report uses local keyword matching. It may miss relevant statements or misinterpret context and negations.",
+    "A mention in a policy does not prove that an app performs that practice.",
+    "A missing disclosure does not prove that the app does not perform that practice.",
+    "This analysis does not verify actual app behavior.",
+  );
+
+  return lines.filter((line) => line !== "").join("\n");
+}
+
+downloadPrivacyPolicyReportButton.addEventListener("click", () => {
+  if (!latestPrivacyPolicyAnalysis) return;
+
+  const date = new Date().toISOString().slice(0, 10);
+  const report = buildPrivacyPolicyTextReport(latestPrivacyPolicyAnalysis);
+
+  downloadPrivacyPolicyFile(
+    report,
+    `privacy-policy-report-${date}.txt`,
+    "text/plain;charset=utf-8",
+  );
+});
+
+exportPrivacyPolicyJsonButton.addEventListener("click", () => {
+  if (!latestPrivacyPolicyAnalysis) return;
+
+  const date = new Date().toISOString().slice(0, 10);
+
+  downloadPrivacyPolicyFile(
+    JSON.stringify(latestPrivacyPolicyAnalysis, null, 2),
+    `privacy-policy-analysis-${date}.json`,
+    "application/json;charset=utf-8",
+  );
+});
+
+resetPrivacyPolicyAnalysisButton.addEventListener("click", () => {
+  latestPrivacyPolicyAnalysis = null;
+  privacyPolicyUrl.value = "";
+  privacyPolicyText.value = "";
+  privacyPolicyStatus.textContent = "";
+  privacyPolicyResults.hidden = true;
+});
+
+analyzePrivacyPolicyTextButton.addEventListener("click", () => {
+  const policyText = privacyPolicyText.value.trim();
+
+  privacyPolicyStatus.textContent = "";
+  privacyPolicyResults.hidden = true;
+
+  try {
+    if (!policyText) {
+      throw new Error("Please paste a privacy policy first.");
+    }
+
+    const analysis = analyzePrivacyPolicy(policyText);
+
+    latestPrivacyPolicyAnalysis = {
+      ...analysis,
+      sourceType: "Pasted text",
+      sourceUrl: "",
+      analyzedAt: new Date().toISOString(),
+    };
+
+    renderPrivacyPolicyResults(latestPrivacyPolicyAnalysis);
+
+    privacyPolicyStatus.textContent =
+      "Policy analysis completed locally. No policy text was uploaded.";
+  } catch (error) {
+    privacyPolicyStatus.textContent =
+      error.message || "Unable to analyze this policy.";
+  }
+});
+
+analyzePrivacyPolicyUrlButton.addEventListener("click", async () => {
+  const url = privacyPolicyUrl.value.trim();
+
+  privacyPolicyStatus.textContent = "";
+  privacyPolicyResults.hidden = true;
+
+  if (!url) {
+    privacyPolicyStatus.textContent = "Please enter a privacy policy URL.";
+    return;
+  }
+
+  let parsedUrl;
+
+  try {
+    parsedUrl = new URL(url);
+  } catch {
+    privacyPolicyStatus.textContent = "Please enter a valid URL.";
+    return;
+  }
+
+  if (parsedUrl.protocol !== "https:") {
+    privacyPolicyStatus.textContent = "Only HTTPS policy URLs are supported.";
+    return;
+  }
+
+  analyzePrivacyPolicyUrlButton.disabled = true;
+  privacyPolicyStatus.textContent = "Downloading privacy policy...";
+
+  try {
+    const response = await AppPermission.fetchPrivacyPolicy({
+      url: parsedUrl.href,
+    });
+
+    const policyText = extractPrivacyPolicyText(
+      response.content,
+      response.contentType,
+    );
+
+    const analysis = analyzePrivacyPolicy(policyText);
+
+    latestPrivacyPolicyAnalysis = {
+      ...analysis,
+      sourceType: "Downloaded URL",
+      sourceUrl: response.finalUrl || url,
+      analyzedAt: new Date().toISOString(),
+    };
+
+    renderPrivacyPolicyResults(latestPrivacyPolicyAnalysis);
+
+    privacyPolicyStatus.textContent =
+      "Policy downloaded and analyzed locally. The policy text was not uploaded to an analysis service.";
+  } catch (error) {
+    console.error("Privacy policy analysis error:", error);
+
+    privacyPolicyStatus.textContent =
+      error.message || "Unable to retrieve or analyze this policy.";
+  } finally {
+    analyzePrivacyPolicyUrlButton.disabled = false;
+  }
 });
 
 // Update displayed password length
@@ -1976,6 +3216,12 @@ const RELEASES_API =
 
 const updateButton = document.getElementById("check-updates-btn");
 const updateStatus = document.getElementById("update-status");
+const releaseNotes = document.getElementById("release-notes");
+const releaseStatusLabel = document.getElementById("release-status-label");
+const releaseVersion = document.getElementById("release-version");
+const releaseDate = document.getElementById("release-date");
+const releaseNotesBody = document.getElementById("release-notes-body");
+const releaseGithubLink = document.getElementById("release-github-link");
 
 function compareVersions(current, latest) {
   const a = current.replace(/^v/i, "").split(".").map(Number);
@@ -1989,9 +3235,83 @@ function compareVersions(current, latest) {
   return 0;
 }
 
+function renderReleaseNotes(markdown) {
+  releaseNotesBody.replaceChildren();
+
+  const lines = (markdown || "No release notes provided.")
+    .replace(/\r\n/g, "\n")
+    .split("\n");
+
+  let currentList = null;
+
+  function addInlineText(parent, value) {
+    const pattern = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g;
+    let lastIndex = 0;
+    let match;
+
+    while ((match = pattern.exec(value)) !== null) {
+      parent.appendChild(
+        document.createTextNode(value.slice(lastIndex, match.index)),
+      );
+
+      const link = document.createElement("a");
+      link.textContent = match[1];
+      link.href = match[2];
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      parent.appendChild(link);
+
+      lastIndex = pattern.lastIndex;
+    }
+
+    parent.appendChild(document.createTextNode(value.slice(lastIndex)));
+  }
+
+  lines.forEach((line) => {
+    const trimmed = line.trim();
+
+    if (!trimmed) {
+      currentList = null;
+      return;
+    }
+
+    const heading = trimmed.match(/^(#{1,3})\s+(.+)$/);
+
+    if (heading) {
+      currentList = null;
+      const element = document.createElement(`h${heading[1].length + 1}`);
+      addInlineText(element, heading[2]);
+      releaseNotesBody.appendChild(element);
+      return;
+    }
+
+    const listItem = trimmed.match(/^[-*+]\s+(.+)$/);
+
+    if (listItem) {
+      if (!currentList) {
+        currentList = document.createElement("ul");
+        releaseNotesBody.appendChild(currentList);
+      }
+
+      const item = document.createElement("li");
+      addInlineText(item, listItem[1]);
+      currentList.appendChild(item);
+      return;
+    }
+
+    currentList = null;
+
+    const paragraph = document.createElement("p");
+    addInlineText(paragraph, trimmed);
+    releaseNotesBody.appendChild(paragraph);
+  });
+}
+
 updateButton.addEventListener("click", async () => {
   updateButton.disabled = true;
-  updateStatus.textContent = "Checking for updates...";
+  releaseNotes.hidden = true;
+  updateStatus.dataset.state = "loading";
+  updateStatus.textContent = "Checking GitHub for the latest release...";
 
   try {
     const currentVersion = await loadInstalledAppVersion();
@@ -2003,38 +3323,53 @@ updateButton.addEventListener("click", async () => {
     if (!response.ok) {
       throw new Error(
         response.status === 404
-          ? "No published releases found."
-          : "Unable to check for updates. Please try again later.",
+          ? "No published releases were found on GitHub."
+          : `GitHub returned an error (${response.status}). Please try again later.`,
       );
     }
 
     const release = await response.json();
 
-    if (release.draft || release.prerelease) {
-      throw new Error("No stable release information is available.");
+    if (
+      release.draft ||
+      release.prerelease ||
+      !release.tag_name ||
+      !release.html_url
+    ) {
+      throw new Error("No valid stable release information is available.");
     }
 
     const latestVersion = release.tag_name;
     const comparison = compareVersions(currentVersion, latestVersion);
 
-    updateStatus.textContent =
-      comparison > 0
-        ? `A newer version (${latestVersion}) is available. `
-        : comparison === 0
-        ? `You are using the latest version (${currentVersion}).`
-        : `Your installed version (${currentVersion}) is newer than the latest published release (${latestVersion}).`;
+    releaseVersion.textContent = latestVersion;
+    releaseDate.textContent = release.published_at
+      ? `Released ${new Date(release.published_at).toLocaleDateString()}`
+      : "Publication date unavailable";
+
+    releaseStatusLabel.textContent =
+      comparison > 0 ? "NEW UPDATE AVAILABLE" : "LATEST RELEASE";
+
+    releaseGithubLink.href = release.html_url;
+
+    renderReleaseNotes(release.body);
+
+    releaseNotes.hidden = false;
 
     if (comparison > 0) {
-      const link = document.createElement("a");
-      link.href = release.html_url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "View release on GitHub";
-      updateStatus.appendChild(link);
+      updateStatus.dataset.state = "available";
+      updateStatus.textContent = `A new version is available! Your version: ${currentVersion}. Latest version: ${latestVersion}.`;
+    } else if (comparison === 0) {
+      updateStatus.dataset.state = "current";
+      updateStatus.textContent = `You're up to date. You're using ${currentVersion}, the latest version.`;
+    } else {
+      updateStatus.dataset.state = "current";
+      updateStatus.textContent = `Your installed version (${currentVersion}) is newer than the latest published release (${latestVersion}).`;
     }
   } catch (error) {
+    updateStatus.dataset.state = "error";
     updateStatus.textContent =
-      error.message || "Something went wrong while checking for updates.";
+      error.message || "Unable to check for updates. Please try again.";
   } finally {
     updateButton.disabled = false;
   }
@@ -2088,7 +3423,6 @@ const toolPanels = [
   urlPanel,
   linkInspectorPanel,
   qrPreviewPanel,
-  appInventoryPanel,
   appUsagePanel,
   privacyOverviewPanel,
   aboutPanel,
@@ -2162,10 +3496,6 @@ qrPreviewTool.addEventListener("click", () => {
   openTool(qrPreviewPanel);
 });
 
-appInventoryTool.addEventListener("click", () => {
-  openTool(appInventoryPanel);
-});
-
 appUsageTool.addEventListener("click", async () => {
   openTool(appUsagePanel);
   await syncUsageLimits();
@@ -2174,12 +3504,72 @@ appUsageTool.addEventListener("click", async () => {
   await checkUsageAccess();
 });
 
-privacyOverviewTool.addEventListener("click", async () => {
+privacyOverviewTool.addEventListener("click", () => {
   openTool(privacyOverviewPanel);
-  await loadPermissionOverview();
 });
 
-document.addEventListener("click", (event) => {
+document.addEventListener("click", async (event) => {
+  const menuButton = event.target.closest("[data-privacy-screen]");
+
+  if (menuButton && privacyOverviewPanel.contains(menuButton)) {
+    const screenId = menuButton.dataset.privacyScreen;
+    const selectedScreen = document.getElementById(screenId);
+
+    if (!selectedScreen) return;
+
+    document.getElementById("privacyOverviewMenu").hidden = true;
+    document.getElementById("privacyOverviewTitle").hidden = true;
+    document.getElementById("privacyOverviewDescription").hidden = true;
+
+    privacyOverviewPanel
+      .querySelectorAll(".privacy-subscreen")
+      .forEach((screen) => {
+        screen.hidden = screen !== selectedScreen;
+      });
+
+    const backButton = document.getElementById("privacyOverviewBackButton");
+    backButton.textContent = "← Privacy Overview";
+
+    selectedScreen.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+
+    if (screenId === "permissionOverviewScreen") {
+      await loadPermissionOverview();
+    } else if (screenId === "trackerAnalysisScreen") {
+      await loadTrackerAnalysis();
+    }
+
+    return;
+  }
+
+  const backButton = event.target.closest("#privacyOverviewBackButton");
+
+  if (backButton) {
+    const activeScreen = privacyOverviewPanel.querySelector(
+      ".privacy-subscreen:not([hidden])",
+    );
+
+    if (activeScreen) {
+      activeScreen.hidden = true;
+      document.getElementById("privacyOverviewMenu").hidden = false;
+      document.getElementById("privacyOverviewTitle").hidden = false;
+      document.getElementById("privacyOverviewDescription").hidden = false;
+
+      backButton.textContent = "← Back to tools";
+
+      privacyOverviewPanel.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    } else {
+      goHome();
+    }
+
+    return;
+  }
+
   if (event.target.closest(".back-button")) {
     goHome();
   }

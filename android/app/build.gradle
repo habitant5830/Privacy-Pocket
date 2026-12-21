@@ -25,8 +25,8 @@ android {
     defaultConfig {
         applicationId "io.github.immodest0178.privacypocket"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 9
-        versionName "1.8"
+        versionCode 10
+        versionName "1.9"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         aaptOptions {
@@ -65,6 +65,7 @@ dependencies {
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation "com.android.tools.smali:smali-dexlib2:3.0.10"
 }
 
 apply from: 'capacitor.build.gradle'

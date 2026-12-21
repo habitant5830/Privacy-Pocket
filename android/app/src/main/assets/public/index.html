@@ -150,13 +150,6 @@
           <p>Scan QR codes and inspect their contents privately.</p>
           <span class="tool-arrow">Explore →</span>
         </button>
-
-        <button class="tool-card" id="appInventoryTool" type="button">
-          <span class="tool-icon">📦</span>
-          <h3>App Inventory</h3>
-          <p>Create and export an offline list of installed apps.</p>
-          <span class="tool-arrow">Explore →</span>
-        </button>
       </section>
 
       <!-- Password Generator -->
@@ -427,40 +420,6 @@
         </div>
       </section>
 
-      <!-- App Inventory -->
-      <section class="password-panel" id="appInventoryPanel" hidden>
-        <button class="back-button" type="button">← Back to tools</button>
-
-        <h2>App Inventory</h2>
-        <p>
-          Create an offline record of the applications installed on your device.
-        </p>
-
-        <button id="scanAppsButton" type="button">Scan Installed Apps</button>
-
-        <p id="appInventoryMessage" role="status" aria-live="polite">
-          Scan your device to create an app inventory.
-        </p>
-
-        <label class="app-inventory-filter">
-          <input type="checkbox" id="includeSystemApps" />
-          Include system apps
-        </label>
-
-        <details id="appInventoryDetails" class="app-inventory-details" hidden>
-          <summary id="appInventorySummary">Installed apps</summary>
-          <div id="appInventoryList"></div>
-        </details>
-
-        <div id="appInventoryExport" hidden>
-          <h3>Export Inventory</h3>
-          <button id="exportAppsJsonButton" type="button">
-            Export as JSON
-          </button>
-          <button id="exportAppsTxtButton" type="button">Export as TXT</button>
-        </div>
-      </section>
-
       <!-- App Usage Insights -->
       <section class="password-panel" id="appUsagePanel" hidden>
         <button class="back-button" type="button">← Back to tools</button>
@@ -699,238 +658,678 @@
 
       <!-- Privacy Overview -->
       <section class="password-panel" id="privacyOverviewPanel" hidden>
-        <button class="back-button" type="button">← Back to tools</button>
+        <button
+          class="back-button"
+          id="privacyOverviewBackButton"
+          type="button"
+        >
+          ← Back to tools
+        </button>
 
-        <h2>Privacy Overview</h2>
-        <p>
+        <h2 id="privacyOverviewTitle">Privacy Overview</h2>
+        <p id="privacyOverviewDescription">
           Understand what Android permissions allow, what information they
           expose, and how to manage access safely.
         </p>
 
-        <div class="privacy-guide-intro">
-          <h3>Before granting permission</h3>
-          <p>
-            Ask whether the app really needs this access for the feature you
-            want to use. You can often deny it or allow access only while using
-            the app.
-          </p>
+        <div id="privacyOverviewMenu" class="privacy-overview-menu">
+          <button
+            type="button"
+            class="privacy-menu-item"
+            data-privacy-screen="permissionOverviewScreen"
+          >
+            <span>
+              <strong>Permission Overview</strong>
+              <small>Review sensitive permissions and app access.</small>
+            </span>
+            <span aria-hidden="true">→</span>
+          </button>
+
+          <button
+            type="button"
+            class="privacy-menu-item"
+            data-privacy-screen="manageAppsScreen"
+          >
+            <span>
+              <strong>Manage Apps</strong>
+              <small>Browse installed apps and manage inventory exports.</small>
+            </span>
+            <span aria-hidden="true">→</span>
+          </button>
+
+          <button
+            type="button"
+            class="privacy-menu-item"
+            data-privacy-screen="trackerAnalysisScreen"
+          >
+            <span>
+              <strong>Tracker Analysis</strong>
+              <small
+                >Inspect installed apps for known tracker signatures.</small
+              >
+            </span>
+            <span aria-hidden="true">→</span>
+          </button>
+
+          <button
+            type="button"
+            class="privacy-menu-item"
+            data-privacy-screen="privacyGuideScreen"
+          >
+            <span>
+              <strong>Privacy Guide</strong>
+              <small>Practical steps to improve your Android privacy.</small>
+            </span>
+            <span aria-hidden="true">→</span>
+          </button>
+
+          <button
+            type="button"
+            class="privacy-menu-item"
+            data-privacy-screen="privacyPolicyScreen"
+          >
+            <span>
+              <strong>Privacy Policy Analyzer</strong>
+              <small
+                >Analyze privacy policies and understand data practices.</small
+              >
+            </span>
+            <span aria-hidden="true">→</span>
+          </button>
         </div>
 
-        <h3 class="privacy-category-heading">Permission categories</h3>
+        <div id="permissionOverviewScreen" class="privacy-subscreen" hidden>
+          <h2>Permission Overview</h2>
 
-        <div class="permission-guide-list">
-          <details class="permission-guide-item">
-            <summary>
-              <span>Camera</span>
-              <span class="permission-risk high">High sensitivity</span>
-            </summary>
+          <div class="privacy-guide-intro">
+            <h3>Before granting permission</h3>
             <p>
-              Allows an app to use your device camera to capture photos or
-              video.
+              Ask whether the app really needs this access for the feature you
+              want to use. You can often deny it or allow access only while
+              using the app.
             </p>
-            <p>
-              <strong>Privacy consideration:</strong> Camera access can expose
-              your surroundings and anything you point the camera at.
-            </p>
-            <p>
-              <strong>Good practice:</strong> Grant access only when using
-              camera features.
-            </p>
+          </div>
+          <h3 class="privacy-category-heading">Permission categories</h3>
 
-            <div class="permission-app-list" data-permission="CAMERA">
-              <p class="permission-app-empty">Loading installed apps...</p>
-            </div>
-          </details>
+          <div class="permission-guide-list">
+            <details class="permission-guide-item">
+              <summary>
+                <span>Camera</span>
+                <span class="permission-risk high">High sensitivity</span>
+              </summary>
+              <p>
+                Allows an app to use your device camera to capture photos or
+                video.
+              </p>
+              <p>
+                <strong>Privacy consideration:</strong> Camera access can expose
+                your surroundings and anything you point the camera at.
+              </p>
+              <p>
+                <strong>Good practice:</strong> Grant access only when using
+                camera features.
+              </p>
 
-          <details class="permission-guide-item">
-            <summary>
-              <span>Microphone</span>
-              <span class="permission-risk high">High sensitivity</span>
-            </summary>
-            <p>Allows an app to record audio through your device microphone.</p>
-            <p>
-              <strong>Privacy consideration:</strong> Audio may reveal
-              conversations and activity around you.
-            </p>
-            <p>
-              <strong>Good practice:</strong> Allow it only for features that
-              genuinely need audio recording.
-            </p>
-            <div class="permission-app-list" data-permission="RECORD_AUDIO">
-              <p class="permission-app-empty">Loading installed apps...</p>
-            </div>
-          </details>
+              <div class="permission-app-list" data-permission="CAMERA">
+                <p class="permission-app-empty">Loading installed apps...</p>
+              </div>
+            </details>
 
-          <details class="permission-guide-item">
-            <summary>
-              <span>Location</span>
-              <span class="permission-risk high">High sensitivity</span>
-            </summary>
-            <p>Allows an app to access your approximate or precise location.</p>
-            <p>
-              <strong>Privacy consideration:</strong> Location data can reveal
-              where you live, work, and travel.
-            </p>
-            <p>
-              <strong>Good practice:</strong> Prefer approximate location or
-              access only while using the app when sufficient.
-            </p>
-            <div class="permission-app-list" data-permission="LOCATION">
-              <p class="permission-app-empty">Loading installed apps...</p>
-            </div>
-          </details>
+            <details class="permission-guide-item">
+              <summary>
+                <span>Microphone</span>
+                <span class="permission-risk high">High sensitivity</span>
+              </summary>
+              <p>
+                Allows an app to record audio through your device microphone.
+              </p>
+              <p>
+                <strong>Privacy consideration:</strong> Audio may reveal
+                conversations and activity around you.
+              </p>
+              <p>
+                <strong>Good practice:</strong> Allow it only for features that
+                genuinely need audio recording.
+              </p>
+              <div class="permission-app-list" data-permission="RECORD_AUDIO">
+                <p class="permission-app-empty">Loading installed apps...</p>
+              </div>
+            </details>
 
-          <details class="permission-guide-item">
-            <summary>
-              <span>Contacts</span>
-              <span class="permission-risk high">High sensitivity</span>
-            </summary>
-            <p>
-              Allows an app to read or modify contacts stored on your device.
-            </p>
-            <p>
-              <strong>Privacy consideration:</strong> Your address book contains
-              information about other people too.
-            </p>
-            <p>
-              <strong>Good practice:</strong> Avoid granting full contact access
-              when selecting or sharing one contact is enough.
-            </p>
-            <div class="permission-app-list" data-permission="READ_CONTACTS">
-              <p class="permission-app-empty">Loading installed apps...</p>
-            </div>
-          </details>
+            <details class="permission-guide-item">
+              <summary>
+                <span>Location</span>
+                <span class="permission-risk high">High sensitivity</span>
+              </summary>
+              <p>
+                Allows an app to access your approximate or precise location.
+              </p>
+              <p>
+                <strong>Privacy consideration:</strong> Location data can reveal
+                where you live, work, and travel.
+              </p>
+              <p>
+                <strong>Good practice:</strong> Prefer approximate location or
+                access only while using the app when sufficient.
+              </p>
+              <div class="permission-app-list" data-permission="LOCATION">
+                <p class="permission-app-empty">Loading installed apps...</p>
+              </div>
+            </details>
 
-          <details class="permission-guide-item">
-            <summary>
-              <span>Calendar</span>
-              <span class="permission-risk moderate">Moderate sensitivity</span>
-            </summary>
-            <p>
-              Allows an app to read or modify calendar events stored on your
-              device.
-            </p>
-            <p>
-              <strong>Privacy consideration:</strong> Calendar entries can
-              reveal appointments, routines, and personal plans.
-            </p>
-            <p>
-              <strong>Good practice:</strong> Grant access only when calendar
-              features genuinely require it.
-            </p>
-            <div class="permission-app-list" data-permission="READ_CALENDAR">
-              <p class="permission-app-empty">Loading installed apps...</p>
-            </div>
-          </details>
+            <details class="permission-guide-item">
+              <summary>
+                <span>Contacts</span>
+                <span class="permission-risk high">High sensitivity</span>
+              </summary>
+              <p>
+                Allows an app to read or modify contacts stored on your device.
+              </p>
+              <p>
+                <strong>Privacy consideration:</strong> Your address book
+                contains information about other people too.
+              </p>
+              <p>
+                <strong>Good practice:</strong> Avoid granting full contact
+                access when selecting or sharing one contact is enough.
+              </p>
+              <div class="permission-app-list" data-permission="READ_CONTACTS">
+                <p class="permission-app-empty">Loading installed apps...</p>
+              </div>
+            </details>
 
-          <details class="permission-guide-item">
-            <summary>
-              <span>Photos and videos</span>
-              <span class="permission-risk moderate">Moderate sensitivity</span>
-            </summary>
-            <p>
-              Allows an app to access selected or broader collections of photos
-              and videos, depending on Android version and access method.
-            </p>
-            <p>
-              <strong>Privacy consideration:</strong> Personal images can
-              contain faces, locations, and other private information.
-            </p>
-            <p>
-              <strong>Good practice:</strong> Prefer selecting individual images
-              when possible.
-            </p>
-            <div class="permission-app-list" data-permission="MEDIA">
-              <p class="permission-app-empty">Loading installed apps...</p>
-            </div>
-          </details>
+            <details class="permission-guide-item">
+              <summary>
+                <span>Calendar</span>
+                <span class="permission-risk moderate"
+                  >Moderate sensitivity</span
+                >
+              </summary>
+              <p>
+                Allows an app to read or modify calendar events stored on your
+                device.
+              </p>
+              <p>
+                <strong>Privacy consideration:</strong> Calendar entries can
+                reveal appointments, routines, and personal plans.
+              </p>
+              <p>
+                <strong>Good practice:</strong> Grant access only when calendar
+                features genuinely require it.
+              </p>
+              <div class="permission-app-list" data-permission="READ_CALENDAR">
+                <p class="permission-app-empty">Loading installed apps...</p>
+              </div>
+            </details>
 
-          <details class="permission-guide-item">
-            <summary>
-              <span>SMS and call logs</span>
-              <span class="permission-risk high">High sensitivity</span>
-            </summary>
-            <p>
-              Depending on the permission, an app may read messages or call
-              history.
-            </p>
-            <p>
-              <strong>Privacy consideration:</strong> These records can expose
-              private conversations, contacts, and communication patterns.
-            </p>
-            <p>
-              <strong>Good practice:</strong> Grant access only to apps with a
-              clear and necessary communication-related purpose.
-            </p>
-            <div class="permission-app-list" data-permission="SMS_CALL_LOG">
-              <p class="permission-app-empty">Loading installed apps...</p>
-            </div>
-          </details>
+            <details class="permission-guide-item">
+              <summary>
+                <span>Photos and videos</span>
+                <span class="permission-risk moderate"
+                  >Moderate sensitivity</span
+                >
+              </summary>
+              <p>
+                Allows an app to access selected or broader collections of
+                photos and videos, depending on Android version and access
+                method.
+              </p>
+              <p>
+                <strong>Privacy consideration:</strong> Personal images can
+                contain faces, locations, and other private information.
+              </p>
+              <p>
+                <strong>Good practice:</strong> Prefer selecting individual
+                images when possible.
+              </p>
+              <div class="permission-app-list" data-permission="MEDIA">
+                <p class="permission-app-empty">Loading installed apps...</p>
+              </div>
+            </details>
 
-          <details class="permission-guide-item">
-            <summary>
-              <span>Phone</span>
-              <span class="permission-risk moderate">Moderate sensitivity</span>
-            </summary>
-            <p>
-              Phone-related permissions can allow access to certain device and
-              call information or phone functions.
-            </p>
-            <p>
-              <strong>Privacy consideration:</strong> Some information can
-              reveal details about your device and communication activity.
-            </p>
-            <p>
-              <strong>Good practice:</strong> Check the exact permission being
-              requested rather than assuming all phone permissions do the same
-              thing.
-            </p>
-            <div class="permission-app-list" data-permission="READ_PHONE_STATE">
-              <p class="permission-app-empty">Loading installed apps...</p>
-            </div>
-          </details>
+            <details class="permission-guide-item">
+              <summary>
+                <span>SMS and call logs</span>
+                <span class="permission-risk high">High sensitivity</span>
+              </summary>
+              <p>
+                Depending on the permission, an app may read messages or call
+                history.
+              </p>
+              <p>
+                <strong>Privacy consideration:</strong> These records can expose
+                private conversations, contacts, and communication patterns.
+              </p>
+              <p>
+                <strong>Good practice:</strong> Grant access only to apps with a
+                clear and necessary communication-related purpose.
+              </p>
+              <div class="permission-app-list" data-permission="SMS_CALL_LOG">
+                <p class="permission-app-empty">Loading installed apps...</p>
+              </div>
+            </details>
 
-          <details class="permission-guide-item">
-            <summary>
-              <span>Nearby devices</span>
-              <span class="permission-risk moderate">Moderate sensitivity</span>
-            </summary>
-            <p>
-              Allows an app to discover or communicate with nearby Bluetooth or
-              other supported devices.
-            </p>
-            <p>
-              <strong>Privacy consideration:</strong> Nearby-device access can
-              reveal information about connected or discoverable devices.
-            </p>
-            <p>
-              <strong>Good practice:</strong> Allow it only when the app needs
-              to connect to nearby hardware.
-            </p>
+            <details class="permission-guide-item">
+              <summary>
+                <span>Phone</span>
+                <span class="permission-risk moderate"
+                  >Moderate sensitivity</span
+                >
+              </summary>
+              <p>
+                Phone-related permissions can allow access to certain device and
+                call information or phone functions.
+              </p>
+              <p>
+                <strong>Privacy consideration:</strong> Some information can
+                reveal details about your device and communication activity.
+              </p>
+              <p>
+                <strong>Good practice:</strong> Check the exact permission being
+                requested rather than assuming all phone permissions do the same
+                thing.
+              </p>
+              <div
+                class="permission-app-list"
+                data-permission="READ_PHONE_STATE"
+              >
+                <p class="permission-app-empty">Loading installed apps...</p>
+              </div>
+            </details>
 
-            <div
-              class="permission-app-list"
-              data-permission="BLUETOOTH_CONNECT"
-            >
-              <p class="permission-app-empty">Loading installed apps...</p>
-            </div>
-          </details>
+            <details class="permission-guide-item">
+              <summary>
+                <span>Nearby devices</span>
+                <span class="permission-risk moderate"
+                  >Moderate sensitivity</span
+                >
+              </summary>
+              <p>
+                Allows an app to discover or communicate with nearby Bluetooth
+                or other supported devices.
+              </p>
+              <p>
+                <strong>Privacy consideration:</strong> Nearby-device access can
+                reveal information about connected or discoverable devices.
+              </p>
+              <p>
+                <strong>Good practice:</strong> Allow it only when the app needs
+                to connect to nearby hardware.
+              </p>
+
+              <div
+                class="permission-app-list"
+                data-permission="BLUETOOTH_CONNECT"
+              >
+                <p class="permission-app-empty">Loading installed apps...</p>
+              </div>
+            </details>
+          </div>
+
+          <div class="privacy-guide-footer">
+            <h3>Review your app permissions</h3>
+            <p>
+              Android lets you review and change permissions in system settings.
+              The available controls and menu names vary by device and Android
+              version.
+            </p>
+            <p>
+              Open Settings → Privacy or Security and privacy → Permission
+              manager.
+            </p>
+          </div>
         </div>
 
-        <div class="privacy-guide-footer">
-          <h3>Review your app permissions</h3>
+        <div id="manageAppsScreen" class="privacy-subscreen" hidden>
+          <h2>Manage Apps</h2>
           <p>
-            Android lets you review and change permissions in system settings.
-            The available controls and menu names vary by device and Android
-            version.
+            Browse installed applications and create or inspect offline app
+            inventories.
           </p>
+
+          <button id="scanAppsButton" type="button">Scan Installed Apps</button>
+
+          <p id="appInventoryMessage" role="status" aria-live="polite">
+            Scan your device to create an app inventory.
+          </p>
+
+          <label class="app-inventory-filter">
+            <input type="checkbox" id="includeSystemApps" />
+            Include system apps
+          </label>
+
+          <details
+            id="appInventoryDetails"
+            class="app-inventory-details"
+            hidden
+          >
+            <summary id="appInventorySummary">Installed apps</summary>
+            <div id="appInventoryList"></div>
+          </details>
+
+          <div id="appInventoryExport" hidden>
+            <h3>Export Inventory</h3>
+            <button id="exportAppsJsonButton" type="button">
+              Export as JSON
+            </button>
+            <button id="exportAppsTxtButton" type="button">
+              Export as TXT
+            </button>
+          </div>
+
+          <div class="privacy-guide-intro">
+            <h3>Import Inventory</h3>
+            <p>
+              Import a previously exported JSON inventory to inspect its
+              contents.
+            </p>
+            <input
+              type="file"
+              id="importAppsFile"
+              accept=".json,application/json"
+            />
+            <div id="importAppsResult" hidden></div>
+          </div>
+        </div>
+
+        <div id="trackerAnalysisScreen" class="privacy-subscreen" hidden>
+          <h2>Tracker Analysis</h2>
           <p>
-            Open Settings → Privacy or Security and privacy → Permission
-            manager.
+            Inspect installed applications for known third-party tracker SDK
+            signatures. Analysis happens locally on your device.
+          </p>
+
+          <div class="tracker-selection-section">
+            <h3>Select Applications</h3>
+            <p>User apps are selected by default. System apps are optional.</p>
+
+            <p class="tracker-system-warning">
+              Including system apps can significantly increase scanning time
+              because more applications and APK files need to be inspected.
+            </p>
+
+            <div class="tracker-selection-filters">
+              <button id="trackerSelectAllButton" type="button">
+                Select All
+              </button>
+              <button id="trackerDeselectAllButton" type="button">
+                Deselect All
+              </button>
+              <button id="trackerSelectUserButton" type="button">
+                User Apps
+              </button>
+              <button id="trackerSelectSystemButton" type="button">
+                System Apps
+              </button>
+            </div>
+
+            <p id="trackerSelectionCount" role="status">
+              Loading installed apps...
+            </p>
+
+            <input
+              id="trackerAppSearch"
+              type="search"
+              placeholder="Search installed apps"
+              aria-label="Search installed apps"
+            />
+
+            <div id="trackerAppSelectionList"></div>
+          </div>
+
+          <div class="tracker-analysis-controls">
+            <button id="rescanTrackersButton" type="button">
+              Scan Selected Apps
+            </button>
+            <button id="updateTrackerDatabaseButton" type="button">
+              Update Tracker Database
+            </button>
+          </div>
+
+          <div id="trackerScanProgress" hidden>
+            <p id="trackerScanProgressText">Preparing scan...</p>
+            <progress
+              id="trackerScanProgressBar"
+              max="100"
+              value="0"
+            ></progress>
+            <button id="cancelTrackerScanButton" type="button">Cancel</button>
+          </div>
+
+          <p id="trackerAnalysisMessage" role="status" aria-live="polite">
+            Tracker analysis has not been performed yet.
+          </p>
+
+          <div id="trackerAnalysisSummary" hidden>
+            <div class="tracker-analysis-stats">
+              <div>
+                <strong id="trackerDetectedApps">0</strong>
+                <span>Apps with detected signatures</span>
+              </div>
+              <div>
+                <strong id="trackerAnalyzedApps">0</strong>
+                <span>Apps analyzed</span>
+              </div>
+              <div>
+                <strong id="trackerIncompleteApps">0</strong>
+                <span>Incomplete analyses</span>
+              </div>
+            </div>
+
+            <section class="tracker-category-section">
+              <h3>Detected Tracker Categories</h3>
+              <p>
+                Categories represented by the tracker signatures found in
+                scanned apps.
+              </p>
+              <div id="trackerCategoryBreakdown"></div>
+            </section>
+
+            <section class="tracker-status-section">
+              <h3>Scan Results</h3>
+
+              <details class="tracker-status-group" id="trackerDetectedGroup">
+                <summary>
+                  <span>Apps with detected trackers</span>
+                  <strong id="trackerDetectedCount">0</strong>
+                </summary>
+                <div id="trackerDetectedResults"></div>
+              </details>
+
+              <details class="tracker-status-group" id="trackerCompletedGroup">
+                <summary>
+                  <span>Completed — no known signatures</span>
+                  <strong id="trackerCompletedCount">0</strong>
+                </summary>
+                <div id="trackerCompletedResults"></div>
+              </details>
+
+              <details class="tracker-status-group" id="trackerNoDexGroup">
+                <summary>
+                  <span>No DEX files found</span>
+                  <strong id="trackerNoDexCount">0</strong>
+                </summary>
+                <div id="trackerNoDexResults"></div>
+              </details>
+
+              <details class="tracker-status-group" id="trackerIncompleteGroup">
+                <summary>
+                  <span>Incomplete analyses</span>
+                  <strong id="trackerIncompleteCount">0</strong>
+                </summary>
+                <div id="trackerIncompleteResults"></div>
+              </details>
+            </section>
+
+            <div id="trackerAnalysisResults" hidden></div>
+          </div>
+
+          <div class="privacy-guide-footer">
+            <h3>About this analysis</h3>
+            <p>
+              A detected signature indicates that tracker-related code is
+              present in an application. It does not prove that the code is
+              active or that information is being transmitted.
+            </p>
+            <p>
+              No known tracker signatures detected does not guarantee that an
+              application contains no tracking code.
+            </p>
+            <p>
+              Database: Exodus Privacy tracker signatures. Licensed under ODbL
+              1.0 (database) and DbCL 1.0 (contents).
+            </p>
+            <p>
+              <a
+                href="https://reports.exodus-privacy.eu.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Exodus Privacy
+              </a>
+            </p>
+          </div>
+        </div>
+
+        <div id="privacyGuideScreen" class="privacy-subscreen" hidden>
+          <h2>Privacy Guide</h2>
+          <p>
+            Practical steps to reduce unnecessary data access and improve your
+            Android privacy.
+          </p>
+
+          <div class="privacy-guide-intro">
+            <h3>Review app permissions</h3>
+            <p>
+              Give apps only the permissions they need. Review access to your
+              camera, microphone, location, contacts and files periodically.
+            </p>
+            <p>
+              Prefer allowing access only while using an app when that option is
+              available. Remove permissions from apps that no longer need them.
+            </p>
+          </div>
+
+          <div class="privacy-guide-intro">
+            <h3>Limit location access</h3>
+            <p>
+              Avoid granting background location access unless an app genuinely
+              needs it. Disable precise location for apps that only need an
+              approximate location.
+            </p>
+          </div>
+
+          <div class="privacy-guide-intro">
+            <h3>Use Private DNS</h3>
+            <p>
+              Consider a reputable encrypted DNS provider to protect DNS queries
+              from being exposed to your local network.
+            </p>
+            <p>
+              Private DNS does not hide all network activity or replace a VPN.
+            </p>
+          </div>
+
+          <div class="privacy-guide-intro">
+            <h3>Install apps carefully</h3>
+            <p>
+              Prefer trusted sources and open-source repositories. Review an
+              app's developer, requested permissions and update history before
+              installing it.
+            </p>
+            <p>Keep Android and installed applications updated.</p>
+          </div>
+
+          <div class="privacy-guide-intro">
+            <h3>Reduce unnecessary tracking</h3>
+            <p>
+              Review apps that collect analytics or advertising data. Remove
+              applications you no longer use and consider alternatives that
+              collect less information.
+            </p>
+          </div>
+
+          <div class="privacy-guide-intro">
+            <h3>Protect your device and backups</h3>
+            <p>
+              Use a strong screen lock, keep device encryption enabled and
+              review which apps can access sensitive information.
+            </p>
+            <p>
+              Keep important backups protected and avoid storing unencrypted
+              sensitive information in shared locations.
+            </p>
+          </div>
+
+          <div class="privacy-guide-footer">
+            <h3>Remember</h3>
+            <p>
+              Privacy is an ongoing process. Review your settings periodically
+              and grant access only when there is a clear reason.
+            </p>
+          </div>
+        </div>
+
+        <div id="privacyPolicyScreen" class="privacy-subscreen" hidden>
+          <h2>Privacy Policy Analyzer</h2>
+          <p>
+            Review a privacy policy to understand what information an app may
+            collect, how it may be used, and whether important privacy details
+            are disclosed.
+          </p>
+
+          <div class="privacy-guide-intro">
+            <h3>Enter a privacy policy URL</h3>
+            <input
+              type="url"
+              id="privacyPolicyUrl"
+              placeholder="https://example.com/privacy"
+              autocomplete="url"
+            />
+            <button type="button" id="analyzePrivacyPolicyUrlButton">
+              Analyze Policy URL
+            </button>
+          </div>
+
+          <div class="privacy-guide-intro">
+            <h3>Or paste the policy text</h3>
+            <textarea
+              id="privacyPolicyText"
+              rows="12"
+              placeholder="Paste the privacy policy text here..."
+            ></textarea>
+            <button type="button" id="analyzePrivacyPolicyTextButton">
+              Analyze Pasted Policy
+            </button>
+          </div>
+
+          <p id="privacyPolicyStatus" role="status" aria-live="polite"></p>
+
+          <div id="privacyPolicyResults" hidden>
+            <h3>Analysis Results</h3>
+            <div id="privacyPolicySummary"></div>
+            <div id="privacyPolicyFindings"></div>
+
+            <div class="privacy-policy-actions">
+              <button type="button" id="downloadPrivacyPolicyReport">
+                Download Report
+              </button>
+              <button type="button" id="exportPrivacyPolicyJson">
+                Export JSON
+              </button>
+              <button type="button" id="resetPrivacyPolicyAnalysis">
+                Analyze Another Policy
+              </button>
+            </div>
+          </div>
+
+          <p class="privacy-guide-footer">
+            Analysis identifies disclosures in the policy. It cannot verify
+            whether an app actually follows those statements or detect
+            undisclosed behavior.
           </p>
         </div>
       </section>
-
       <section class="password-panel" id="aboutPanel" hidden>
         <button class="back-button" type="button">← Back to tools</button>
 
@@ -973,7 +1372,35 @@
             Check for updates
           </button>
 
-          <p id="update-status" class="about-note" aria-live="polite"></p>
+          <div
+            id="update-status"
+            class="update-status"
+            role="status"
+            aria-live="polite"
+          >
+            Check GitHub for the latest version and release notes.
+          </div>
+
+          <div id="release-notes" class="release-notes" hidden>
+            <div class="release-notes-header">
+              <div>
+                <span id="release-status-label"></span>
+                <h3 id="release-version"></h3>
+                <p id="release-date"></p>
+              </div>
+            </div>
+
+            <div id="release-notes-body"></div>
+
+            <a
+              id="release-github-link"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View full release on GitHub →
+            </a>
+          </div>
         </div>
 
         <p class="about-note">Simple tools. Private by design.</p>

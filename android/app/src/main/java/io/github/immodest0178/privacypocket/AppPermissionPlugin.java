@@ -14,6 +14,10 @@ import android.util.Base64;
 
 import android.content.Intent;
 import android.net.Uri;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
+import java.io.InputStream;
+import java.nio.charset.Charset;
 import java.io.OutputStream;
 
 import androidx.activity.result.ActivityResult;
@@ -55,8 +59,18 @@ import android.content.SharedPreferences;
 import android.provider.Settings;
 import android.content.ComponentName;
 
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.io.IOException;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.concurrent.atomic.AtomicBoolean;
+
 @CapacitorPlugin
 public class AppPermissionPlugin extends Plugin {
+    private final AtomicBoolean trackerScanCancelled = new AtomicBoolean(false);
+    private final AtomicBoolean trackerScanRunning = new AtomicBoolean(false);
 
     @PluginMethod
     public void getInstalledApps(PluginCall call) {
@@ -181,7 +195,7 @@ public class AppPermissionPlugin extends Plugin {
         }
     }
 
-    @PluginMethod
+@PluginMethod
 public void prepareInventoryFile(PluginCall call) {
     String content = call.getString("content");
 
@@ -986,5 +1000,495 @@ public void getAccessibilityServiceStatus(PluginCall call) {
     } catch (Exception e) {
         call.reject("Unable to check Accessibility service status.", e);
     }
+}
+
+@PluginMethod
+public void getTrackerApps(PluginCall call) {
+    new Thread(() -> {
+        try {
+            JSONArray apps = TrackerScanner.getInstalledApps(getContext());
+
+            JSObject response = new JSObject();
+            response.put("apps", new JSArray(apps.toString()));
+
+            call.resolve(response);
+
+        } catch (Exception e) {
+            call.reject("Unable to retrieve installed apps.", e);
+        }
+    }, "tracker-app-list").start();
+}
+
+@PluginMethod
+public void scanAppTrackers(PluginCall call) {
+    if (!trackerScanRunning.compareAndSet(false, true)) {
+        call.reject("A tracker scan is already running.");
+        return;
+    }
+
+    trackerScanCancelled.set(false);
+
+    new Thread(() -> {
+        try {
+            JSArray selectedPackages = call.getArray("packages");
+            JSONArray packages = selectedPackages != null
+                ? new JSONArray(selectedPackages.toString())
+                : null;
+
+            JSONObject result = TrackerScanner.scan(
+                getContext(),
+                packages,
+                new TrackerScanner.ScanListener() {
+                    @Override
+                    public boolean isCancelled() {
+                        return trackerScanCancelled.get();
+                    }
+
+                    @Override
+                    public void onProgress(
+                        int completed,
+                        int total,
+                        String appName
+                    ) {
+                        JSObject progress = new JSObject();
+                        progress.put("completed", completed);
+                        progress.put("total", total);
+                        progress.put("appName", appName);
+
+                        notifyListeners("trackerScanProgress", progress);
+                    }
+                }
+            );
+
+            call.resolve(new JSObject(result.toString()));
+
+        } catch (Exception e) {
+            call.reject("Unable to scan selected apps for trackers.", e);
+        } finally {
+            trackerScanRunning.set(false);
+            trackerScanCancelled.set(false);
+        }
+    }, "tracker-scan").start();
+}
+
+@PluginMethod
+public void cancelAppTrackerScan(PluginCall call) {
+    boolean cancellationRequested = trackerScanRunning.get();
+
+    if (cancellationRequested) {
+        trackerScanCancelled.set(true);
+    }
+
+    JSObject response = new JSObject();
+    response.put("cancellationRequested", cancellationRequested);
+    call.resolve(response);
+}
+
+@PluginMethod
+public void updateTrackerDatabase(PluginCall call) {
+    new Thread(() -> {
+        HttpURLConnection connection = null;
+        File temporaryFile = null;
+        File backupFile = null;
+
+        try {
+            URL url = new URL(
+                "https://raw.githubusercontent.com/jarsight/jarsight/main/data/exodus-trackers.json"
+            );
+
+            connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("GET");
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(30000);
+            connection.setInstanceFollowRedirects(true);
+            connection.setRequestProperty(
+                "Accept",
+                "application/json"
+            );
+
+            int responseCode = connection.getResponseCode();
+
+            if (responseCode != HttpURLConnection.HTTP_OK) {
+                throw new IOException(
+                    "Database download failed: HTTP " + responseCode
+                );
+            }
+
+            ByteArrayOutputStream output =
+                new ByteArrayOutputStream();
+
+            try (java.io.InputStream input =
+                    connection.getInputStream()) {
+
+                byte[] buffer = new byte[8192];
+                int length;
+                int totalBytes = 0;
+                int maxBytes = 5 * 1024 * 1024;
+
+                while ((length = input.read(buffer)) != -1) {
+                    totalBytes += length;
+
+                    if (totalBytes > maxBytes) {
+                        throw new IOException(
+                            "Tracker database exceeds the size limit."
+                        );
+                    }
+
+                    output.write(buffer, 0, length);
+                }
+            }
+
+            String jsonText = output.toString("UTF-8");
+            JSONObject database = new JSONObject(jsonText);
+
+            JSONArray trackers = database.optJSONArray("trackers");
+
+            if (trackers == null || trackers.length() == 0) {
+                throw new IOException(
+                    "Downloaded tracker database is invalid."
+                );
+            }
+
+            String license = database.optString("license", "");
+            String attribution = database.optString(
+                "attribution",
+                ""
+            );
+
+            if (!license.contains("ODbL-1.0") ||
+                !license.contains("DbCL-1.0") ||
+                !attribution.contains("Exodus Privacy")) {
+                throw new IOException(
+                    "Tracker database attribution or license is invalid."
+                );
+            }
+
+            int validTrackers = 0;
+
+            for (int i = 0; i < trackers.length(); i++) {
+                JSONObject tracker = trackers.optJSONObject(i);
+
+                if (tracker == null) {
+                    continue;
+                }
+
+                JSONArray signatures =
+                    tracker.optJSONArray("code_signatures");
+
+                if (signatures != null && signatures.length() > 0) {
+                    validTrackers++;
+                }
+            }
+
+            if (validTrackers == 0) {
+                throw new IOException(
+                    "No valid tracker signatures were found."
+                );
+            }
+
+            File databaseDirectory = new File(
+                getContext().getFilesDir(),
+                "tracker-data"
+            );
+
+            if (!databaseDirectory.exists() &&
+                !databaseDirectory.mkdirs()) {
+                throw new IOException(
+                    "Unable to create tracker database directory."
+                );
+            }
+
+            File databaseFile = new File(
+                databaseDirectory,
+                "exodus-trackers.json"
+            );
+
+            temporaryFile = new File(
+                databaseDirectory,
+                "exodus-trackers.tmp"
+            );
+
+            backupFile = new File(
+                databaseDirectory,
+                "exodus-trackers.backup"
+            );
+
+            try (FileOutputStream fileOutput =
+                    new FileOutputStream(temporaryFile)) {
+                fileOutput.write(output.toByteArray());
+                fileOutput.flush();
+                fileOutput.getFD().sync();
+            }
+
+            if (backupFile.exists() && !backupFile.delete()) {
+                throw new IOException(
+                    "Unable to prepare database backup."
+                );
+            }
+
+            boolean hadPreviousDatabase = databaseFile.exists();
+
+            if (hadPreviousDatabase &&
+                !databaseFile.renameTo(backupFile)) {
+                throw new IOException(
+                    "Unable to preserve the existing database."
+                );
+            }
+
+            if (!temporaryFile.renameTo(databaseFile)) {
+                if (hadPreviousDatabase) {
+                    backupFile.renameTo(databaseFile);
+                }
+
+                throw new IOException(
+                    "Unable to install the updated database."
+                );
+            }
+
+            if (backupFile.exists()) {
+                backupFile.delete();
+            }
+
+            JSObject result = new JSObject();
+            result.put("success", true);
+            result.put("trackerCount", validTrackers);
+            result.put("retrieved", database.optString("retrieved"));
+            result.put("source", database.optString("source"));
+            result.put("license", license);
+
+            call.resolve(result);
+
+        } catch (Exception e) {
+            call.reject(
+                "Unable to update the tracker database.",
+                e
+            );
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
+
+            if (temporaryFile != null && temporaryFile.exists()) {
+                temporaryFile.delete();
+            }
+
+            if (backupFile != null && backupFile.exists()) {
+                backupFile.delete();
+            }
+        }
+    }, "tracker-database-update").start();
+}
+
+private boolean isSafePolicyUrl(URL url) throws Exception {
+    if (!"https".equalsIgnoreCase(url.getProtocol())) {
+        return false;
+    }
+
+    if (url.getUserInfo() != null ||
+        url.getHost() == null ||
+        url.getHost().isEmpty()) {
+        return false;
+    }
+
+    if (url.getPort() != -1 && url.getPort() != 443) {
+        return false;
+    }
+
+    String host = url.getHost().toLowerCase(Locale.ROOT);
+
+    if (host.equals("localhost") ||
+        host.endsWith(".localhost") ||
+        host.endsWith(".local")) {
+        return false;
+    }
+
+    InetAddress[] addresses = InetAddress.getAllByName(host);
+
+    if (addresses.length == 0) {
+        return false;
+    }
+
+    for (InetAddress address : addresses) {
+        if (address.isAnyLocalAddress() ||
+            address.isLoopbackAddress() ||
+            address.isLinkLocalAddress() ||
+            address.isSiteLocalAddress() ||
+            address.isMulticastAddress()) {
+            return false;
+        }
+
+        byte[] bytes = address.getAddress();
+
+        if (bytes.length == 16 &&
+            (bytes[0] & 0xFE) == 0xFC) {
+            return false;
+        }
+
+        if (bytes.length == 4) {
+            int first = bytes[0] & 0xFF;
+            int second = bytes[1] & 0xFF;
+
+            if (first == 0 ||
+                first == 10 ||
+                first == 127 ||
+                (first == 169 && second == 254) ||
+                (first == 172 && second >= 16 && second <= 31) ||
+                (first == 192 && second == 168) ||
+                (first == 100 && second >= 64 && second <= 127)) {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
+@PluginMethod
+public void fetchPrivacyPolicy(PluginCall call) {
+    String policyUrl = call.getString("url");
+
+    if (policyUrl == null || policyUrl.trim().isEmpty()) {
+        call.reject("A policy URL is required.");
+        return;
+    }
+
+    new Thread(() -> {
+        HttpURLConnection connection = null;
+
+        try {
+            URL currentUrl = new URL(policyUrl.trim());
+
+            for (int redirects = 0; redirects <= 5; redirects++) {
+                if (!isSafePolicyUrl(currentUrl)) {
+                    throw new IOException(
+                        "The policy URL or redirect destination is not allowed."
+                    );
+                }
+
+                connection = (HttpURLConnection)
+                    currentUrl.openConnection();
+
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(20000);
+                connection.setInstanceFollowRedirects(false);
+                connection.setRequestProperty(
+                    "Accept",
+                    "text/html, application/xhtml+xml, text/plain"
+                );
+                connection.setRequestProperty(
+                    "User-Agent",
+                    "PrivacyPocket/1.0"
+                );
+
+                int responseCode = connection.getResponseCode();
+
+                if (responseCode == 301 ||
+                    responseCode == 302 ||
+                    responseCode == 303 ||
+                    responseCode == 307 ||
+                    responseCode == 308) {
+
+                    String location =
+                        connection.getHeaderField("Location");
+
+                    connection.disconnect();
+                    connection = null;
+
+                    if (location == null || redirects == 5) {
+                        throw new IOException(
+                            "Too many or invalid redirects."
+                        );
+                    }
+
+                    currentUrl = new URL(currentUrl, location);
+                    continue;
+                }
+
+                if (responseCode != HttpURLConnection.HTTP_OK) {
+                    throw new IOException(
+                        "Policy download failed: HTTP " + responseCode
+                    );
+                }
+
+                String contentType = connection.getContentType();
+
+                if (contentType == null ||
+                    !(contentType.toLowerCase(Locale.ROOT).contains("text/html") ||
+                      contentType.toLowerCase(Locale.ROOT).contains("application/xhtml+xml") ||
+                      contentType.toLowerCase(Locale.ROOT).contains("text/plain"))) {
+                    throw new IOException(
+                        "The URL did not return a supported text document."
+                    );
+                }
+
+                int declaredLength = connection.getContentLength();
+
+                if (declaredLength > 1024 * 1024) {
+                    throw new IOException(
+                        "The policy document exceeds the 1 MB limit."
+                    );
+                }
+
+                ByteArrayOutputStream output =
+                    new ByteArrayOutputStream();
+
+                try (InputStream input = connection.getInputStream()) {
+                    byte[] buffer = new byte[8192];
+                    int length;
+                    int totalBytes = 0;
+                    int maxBytes = 1024 * 1024;
+
+                    while ((length = input.read(buffer)) != -1) {
+                        totalBytes += length;
+
+                        if (totalBytes > maxBytes) {
+                            throw new IOException(
+                                "The policy document exceeds the 1 MB limit."
+                            );
+                        }
+
+                        output.write(buffer, 0, length);
+                    }
+                }
+
+                String charsetName = "UTF-8";
+                java.util.regex.Matcher charsetMatcher =
+                    java.util.regex.Pattern.compile(
+                        "charset\\s*=\\s*[\"']?([^;\"'\\s]+)",
+                        java.util.regex.Pattern.CASE_INSENSITIVE
+                    ).matcher(contentType);
+
+                if (charsetMatcher.find()) {
+                    charsetName = charsetMatcher.group(1);
+                }
+
+                String content = new String(
+                    output.toByteArray(),
+                    Charset.forName(charsetName)
+                );
+
+                JSObject result = new JSObject();
+                result.put("content", content);
+                result.put("contentType", contentType);
+                result.put("finalUrl", currentUrl.toString());
+
+                call.resolve(result);
+                return;
+            }
+
+            throw new IOException("Unable to retrieve the policy.");
+
+        } catch (Exception e) {
+            call.reject(
+                "Unable to retrieve the privacy policy: " + e.getMessage(),
+                e
+            );
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
+    }, "privacy-policy-fetch").start();
 }
 }
